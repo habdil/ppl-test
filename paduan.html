@@ -1,0 +1,2387 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Praktikum: Test Coverage & Black Box Testing</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d1117;
+  --bg2: #161b22;
+  --bg3: #1c2128;
+  --bg4: #21262d;
+  --border: #30363d;
+  --text: #e6edf3;
+  --text2: #8b949e;
+  --text3: #6e7681;
+  --accent: #58a6ff;
+  --accent2: #1f6feb;
+  --green: #3fb950;
+  --green2: #0d4a1e;
+  --amber: #e3b341;
+  --amber2: #3d2f0e;
+  --red: #f85149;
+  --red2: #3d0e0e;
+  --purple: #bc8cff;
+  --purple2: #2a1a4a;
+  --teal: #39d2d2;
+  --radius: 8px;
+  --radius-lg: 12px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Sora', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.7;
+  min-height: 100vh;
+}
+
+/* LAYOUT */
+.shell {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: 100vh;
+}
+
+/* SIDEBAR */
+.sidebar {
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-brand {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-brand .lab-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--green);
+  background: var(--green2);
+  border: 1px solid var(--green);
+  padding: 2px 8px;
+  border-radius: 20px;
+  display: inline-block;
+  margin-bottom: 8px;
+  letter-spacing: 1px;
+}
+.sidebar-brand h1 {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.4;
+}
+.sidebar-brand p {
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: 4px;
+}
+
+.nav-section {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.nav-section-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text3);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 0 20px 6px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 20px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text2);
+  border-left: 2px solid transparent;
+  transition: all 0.15s;
+}
+.nav-item:hover { color: var(--text); background: var(--bg3); }
+.nav-item.active { color: var(--accent); border-left-color: var(--accent); background: rgba(88,166,255,0.08); }
+.nav-item .nav-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+  min-width: 18px;
+}
+.nav-item.done .nav-num { color: var(--green); }
+.nav-item .nav-badge {
+  margin-left: auto;
+  font-size: 9px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.badge-cov { background: var(--amber2); color: var(--amber); }
+.badge-bb { background: var(--purple2); color: var(--purple); }
+
+.progress-section {
+  padding: 16px 20px;
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+}
+.progress-label { font-size: 11px; color: var(--text3); margin-bottom: 6px; display: flex; justify-content: space-between; }
+.progress-bar { height: 4px; background: var(--bg4); border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent2), var(--green)); border-radius: 2px; transition: width 0.4s; }
+
+/* MAIN */
+.main { overflow-x: hidden; }
+
+/* SECTIONS */
+.section {
+  display: none;
+  padding: 40px 48px;
+  max-width: 860px;
+  animation: fadeIn 0.3s ease;
+}
+.section.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* HERO */
+.hero {
+  background: linear-gradient(135deg, var(--bg2) 0%, #0d1a2a 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 36px 40px;
+  margin-bottom: 32px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(88,166,255,0.12) 0%, transparent 70%);
+}
+.hero-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--green);
+  background: var(--green2);
+  border: 1px solid rgba(63,185,80,0.3);
+  padding: 3px 10px;
+  border-radius: 20px;
+  display: inline-block;
+  margin-bottom: 14px;
+}
+.hero h2 {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 10px;
+  line-height: 1.3;
+}
+.hero p { color: var(--text2); font-size: 14px; max-width: 520px; }
+
+.objectives {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 20px;
+}
+.obj-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 13px;
+  color: var(--text2);
+}
+.obj-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-top: 6px; flex-shrink: 0; }
+
+/* SECTION HEADERS */
+.section-header { margin-bottom: 28px; }
+.section-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  display: inline-block;
+  margin-bottom: 10px;
+}
+.tag-coverage { background: var(--amber2); color: var(--amber); border: 1px solid rgba(227,179,65,0.3); }
+.tag-blackbox { background: var(--purple2); color: var(--purple); border: 1px solid rgba(188,140,255,0.3); }
+.tag-setup { background: var(--bg4); color: var(--text2); border: 1px solid var(--border); }
+.section-header h2 { font-size: 22px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+.section-header p { color: var(--text2); font-size: 14px; }
+
+/* CONTENT ELEMENTS */
+h3 { font-size: 16px; font-weight: 600; color: var(--text); margin: 28px 0 12px; }
+h4 { font-size: 14px; font-weight: 600; color: var(--text2); margin: 20px 0 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+p { color: var(--text2); margin-bottom: 14px; font-size: 14px; }
+
+/* CALLOUTS */
+.callout {
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin: 20px 0;
+  font-size: 13px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.callout-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.callout-body { flex: 1; }
+.callout-body strong { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+.callout-body p { margin: 0; font-size: 13px; }
+.callout-info { background: rgba(88,166,255,0.08); border: 1px solid rgba(88,166,255,0.2); color: var(--text2); }
+.callout-info strong { color: var(--accent); }
+.callout-tip { background: rgba(63,185,80,0.08); border: 1px solid rgba(63,185,80,0.2); color: var(--text2); }
+.callout-tip strong { color: var(--green); }
+.callout-warn { background: rgba(227,179,65,0.08); border: 1px solid rgba(227,179,65,0.2); color: var(--text2); }
+.callout-warn strong { color: var(--amber); }
+.callout-task { background: rgba(188,140,255,0.08); border: 1px solid rgba(188,140,255,0.2); color: var(--text2); }
+.callout-task strong { color: var(--purple); }
+
+/* CODE BLOCKS */
+.code-block {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin: 16px 0;
+  font-family: 'JetBrains Mono', monospace;
+}
+.code-header {
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.code-lang { font-size: 11px; color: var(--text3); letter-spacing: 0.5px; }
+.code-filename { font-size: 11px; color: var(--text2); }
+.copy-btn {
+  font-size: 11px;
+  color: var(--text3);
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 8px;
+  cursor: pointer;
+  font-family: 'JetBrains Mono', monospace;
+  transition: all 0.15s;
+}
+.copy-btn:hover { color: var(--text); border-color: var(--text3); }
+.copy-btn.copied { color: var(--green); border-color: var(--green); }
+.code-body { padding: 16px; overflow-x: auto; font-size: 13px; line-height: 1.7; }
+.code-body pre { margin: 0; white-space: pre; }
+
+/* Syntax highlight */
+.kw { color: #ff7b72; }
+.fn { color: #d2a8ff; }
+.str { color: #a5d6ff; }
+.num { color: #79c0ff; }
+.cmt { color: #8b949e; font-style: italic; }
+.dec { color: #ffa657; }
+.op { color: var(--text2); }
+.var { color: #e6edf3; }
+
+/* TERMINAL */
+.terminal {
+  background: #0a0f15;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin: 16px 0;
+  font-family: 'JetBrains Mono', monospace;
+}
+.terminal-header {
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.term-dot { width: 10px; height: 10px; border-radius: 50%; }
+.td1 { background: #f85149; } .td2 { background: #e3b341; } .td3 { background: #3fb950; }
+.terminal-label { font-size: 11px; color: var(--text3); margin-left: 6px; }
+.terminal-body { padding: 16px; font-size: 12px; line-height: 1.8; }
+.t-prompt { color: var(--green); }
+.t-cmd { color: var(--text); }
+.t-out { color: var(--text2); }
+.t-success { color: var(--green); }
+.t-warn { color: var(--amber); }
+.t-err { color: var(--red); }
+.t-info { color: var(--accent); }
+
+/* STEPS */
+.steps { counter-reset: step-counter; margin: 20px 0; }
+.step {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+  position: relative;
+}
+.step::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 32px;
+  bottom: -24px;
+  width: 1px;
+  background: var(--border);
+}
+.step:last-child::before { display: none; }
+.step-num {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--accent2);
+  border: 1px solid var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  flex-shrink: 0;
+  counter-increment: step-counter;
+}
+.step-body { flex: 1; padding-top: 4px; }
+.step-body strong { display: block; font-size: 14px; color: var(--text); margin-bottom: 6px; }
+.step-body p { font-size: 13px; margin-bottom: 8px; }
+
+/* TABLES */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin: 16px 0;
+  font-family: 'JetBrains Mono', monospace;
+}
+.data-table th {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  padding: 8px 12px;
+  text-align: left;
+  font-weight: 600;
+  color: var(--text2);
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.data-table td {
+  border: 1px solid var(--border);
+  padding: 8px 12px;
+  color: var(--text2);
+  vertical-align: top;
+}
+.data-table tr:hover td { background: var(--bg2); }
+.td-pass { color: var(--green); font-weight: 600; }
+.td-fail { color: var(--red); font-weight: 600; }
+.td-valid { color: var(--green); }
+.td-invalid { color: var(--red); }
+.td-key { color: var(--accent); }
+.td-check { color: var(--green); text-align: center; }
+.td-cross { color: var(--red); text-align: center; }
+
+/* COVERAGE VISUALIZER */
+.coverage-viz {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin: 20px 0;
+}
+.cov-title { font-size: 12px; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 14px; font-family: 'JetBrains Mono', monospace; }
+.cov-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.cov-label { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text2); min-width: 160px; }
+.cov-bar { flex: 1; height: 20px; background: var(--bg4); border-radius: 3px; overflow: hidden; position: relative; }
+.cov-fill {
+  height: 100%;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  transition: width 1s cubic-bezier(0.25,0.46,0.45,0.94);
+  width: 0;
+}
+.fill-low { background: var(--red); color: #fff; }
+.fill-mid { background: var(--amber); color: #000; }
+.fill-high { background: var(--green); color: #000; }
+
+/* TASK CARD */
+.task-card {
+  background: rgba(188,140,255,0.06);
+  border: 1px solid rgba(188,140,255,0.25);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin: 24px 0;
+}
+.task-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.task-icon { font-size: 20px; }
+.task-title { font-size: 14px; font-weight: 700; color: var(--purple); }
+.task-num { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text3); }
+.task-items { display: flex; flex-direction: column; gap: 8px; }
+.task-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 13px;
+  color: var(--text2);
+}
+.task-check {
+  width: 16px; height: 16px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  transition: all 0.15s;
+}
+.task-check.checked { background: var(--green); border-color: var(--green); color: #000; }
+
+/* NAV BUTTONS */
+.section-nav {
+  display: flex;
+  gap: 12px;
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+.btn {
+  padding: 9px 20px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-primary { background: var(--accent2); color: white; }
+.btn-primary:hover { background: var(--accent); }
+.btn-secondary { background: var(--bg3); color: var(--text2); border: 1px solid var(--border); }
+.btn-secondary:hover { background: var(--bg4); color: var(--text); }
+
+/* CONCEPT CARDS */
+.concept-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+.concept-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.concept-card .cc-icon { font-size: 22px; margin-bottom: 8px; }
+.concept-card .cc-title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.concept-card .cc-desc { font-size: 12px; color: var(--text3); line-height: 1.6; }
+.concept-card .cc-example { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--teal); margin-top: 8px; padding: 6px 8px; background: var(--bg4); border-radius: 4px; }
+
+/* PARTITION TABLE */
+.partition-viz {
+  display: flex;
+  gap: 0;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  margin: 16px 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+.partition-cell {
+  flex: 1;
+  padding: 12px;
+  text-align: center;
+  border-right: 1px solid var(--border);
+}
+.partition-cell:last-child { border-right: none; }
+.pc-label { font-size: 10px; color: var(--text3); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+.pc-range { font-size: 13px; font-weight: 700; }
+.pc-sample { font-size: 11px; color: var(--text3); margin-top: 4px; }
+.pc-invalid { background: rgba(248,81,73,0.08); }
+.pc-valid { background: rgba(63,185,80,0.08); }
+.pc-invalid .pc-range { color: var(--red); }
+.pc-valid .pc-range { color: var(--green); }
+
+/* BVA AXIS */
+.bva-axis {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin: 20px 0;
+  position: relative;
+}
+.bva-line { flex: 1; height: 2px; background: var(--border); position: relative; }
+.bva-point {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+.bva-dot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  border: 2px solid;
+  margin-bottom: 8px;
+}
+.bva-dot.invalid { background: rgba(248,81,73,0.3); border-color: var(--red); }
+.bva-dot.valid { background: rgba(63,185,80,0.3); border-color: var(--green); }
+.bva-dot.boundary { background: rgba(227,179,65,0.3); border-color: var(--amber); }
+.bva-val { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; }
+.bva-type { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--text3); margin-top: 2px; }
+.bva-arrow { font-size: 10px; color: var(--text3); }
+
+/* DECISION TABLE */
+.dtable { font-family: 'JetBrains Mono', monospace; }
+.dtable-corner { background: var(--bg3); }
+.dtable-section { background: var(--bg4); color: var(--text3); font-size: 10px; letter-spacing: 1px; text-transform: uppercase; }
+
+/* RESULT BADGE */
+.result-row { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.result-row:last-child { border-bottom: none; }
+.result-badge { font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 700; }
+.rb-pass { background: var(--green2); color: var(--green); }
+.rb-fail { background: var(--red2); color: var(--red); }
+.result-label { font-size: 13px; color: var(--text2); }
+.result-value { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--accent); margin-left: auto; }
+
+/* INLINE CODE */
+code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  padding: 1px 5px;
+  border-radius: 3px;
+  color: var(--accent);
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border); }
+
+/* RESPONSIVE */
+@media (max-width: 800px) {
+  .shell { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; }
+  .section { padding: 24px 20px; }
+  .concept-grid, .objectives { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-brand">
+    <div class="lab-tag">● PRAKTIKUM</div>
+    <h1>Test Coverage &amp;<br>Black Box Testing</h1>
+    <p>Python · pytest · coverage.py</p>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Pendahuluan</div>
+    <div class="nav-item active" onclick="goTo(0)">
+      <span class="nav-num">00</span> Overview &amp; Tujuan
+    </div>
+    <div class="nav-item" onclick="goTo(1)">
+      <span class="nav-num">01</span> Setup Environment
+    </div>
+    <div class="nav-item" onclick="goTo(2)">
+      <span class="nav-num">02</span> Studi Kasus
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Lab A — Coverage</div>
+    <div class="nav-item" onclick="goTo(3)">
+      <span class="nav-num">03</span> Statement Coverage
+      <span class="nav-badge badge-cov">COV</span>
+    </div>
+    <div class="nav-item" onclick="goTo(4)">
+      <span class="nav-num">04</span> Branch Coverage
+      <span class="nav-badge badge-cov">COV</span>
+    </div>
+    <div class="nav-item" onclick="goTo(5)">
+      <span class="nav-num">05</span> Laporan Coverage
+      <span class="nav-badge badge-cov">COV</span>
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Lab B — Black Box</div>
+    <div class="nav-item" onclick="goTo(6)">
+      <span class="nav-num">06</span> Equivalence Partitioning
+      <span class="nav-badge badge-bb">BB</span>
+    </div>
+    <div class="nav-item" onclick="goTo(7)">
+      <span class="nav-num">07</span> Boundary Value Analysis
+      <span class="nav-badge badge-bb">BB</span>
+    </div>
+    <div class="nav-item" onclick="goTo(8)">
+      <span class="nav-num">08</span> Decision Table Testing
+      <span class="nav-badge badge-bb">BB</span>
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Penutup</div>
+    <div class="nav-item" onclick="goTo(9)">
+      <span class="nav-num">09</span> Evaluasi &amp; Laporan
+    </div>
+  </div>
+
+  <div class="progress-section">
+    <div class="progress-label">
+      <span>Progress</span>
+      <span id="prog-text">0 / 10</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="prog-fill" style="width:0%"></div>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+<!-- SECTION 0: OVERVIEW -->
+<section class="section active" id="sec-0">
+  <div class="hero">
+    <div class="hero-tag">● HANDS-ON LAB</div>
+    <h2>Praktikum Test Coverage<br>&amp; Black Box Testing</h2>
+    <p>Pelajari cara menulis test yang efektif menggunakan Python, pytest, dan coverage.py melalui studi kasus nyata sistem diskon toko online.</p>
+    <div class="objectives">
+      <div class="obj-item"><div class="obj-dot"></div>Memahami statement, branch, dan kondisi coverage secara praktis</div>
+      <div class="obj-item"><div class="obj-dot"></div>Merancang test case menggunakan Equivalence Partitioning</div>
+      <div class="obj-item"><div class="obj-dot"></div>Menerapkan Boundary Value Analysis pada range input</div>
+      <div class="obj-item"><div class="obj-dot"></div>Membuat decision table untuk business rules kompleks</div>
+      <div class="obj-item"><div class="obj-dot"></div>Menghasilkan laporan coverage HTML dengan coverage.py</div>
+      <div class="obj-item"><div class="obj-dot"></div>Membuktikan coverage tinggi ≠ jaminan bebas bug</div>
+    </div>
+  </div>
+
+  <h3>Alur Praktikum</h3>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <strong>Setup (Lab 01)</strong>
+        <p>Install Python, pytest, coverage.py. Buat struktur proyek.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <strong>Studi Kasus (Lab 02)</strong>
+        <p>Pahami kode sistem yang akan diuji: fungsi diskon toko online.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <strong>Lab Coverage (Lab 03–05)</strong>
+        <p>Tulis test bertahap: mulai statement coverage, naik ke branch, ukur hasilnya.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <strong>Lab Black Box (Lab 06–08)</strong>
+        <p>Rancang test case dari spesifikasi menggunakan EP, BVA, dan Decision Table.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <strong>Evaluasi (Lab 09)</strong>
+        <p>Buat laporan akhir dan jawab pertanyaan refleksi.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout callout-info">
+    <div class="callout-icon">ℹ️</div>
+    <div class="callout-body">
+      <strong>Prasyarat</strong>
+      <p>Python 3.9+, pemahaman dasar sintaks Python dan konsep fungsi. Tidak perlu pengalaman testing sebelumnya.</p>
+    </div>
+  </div>
+
+  <div class="section-nav">
+    <button class="btn btn-primary" onclick="goTo(1)">Mulai → Setup Environment</button>
+  </div>
+</section>
+
+<!-- SECTION 1: SETUP -->
+<section class="section" id="sec-1">
+  <div class="section-header">
+    <div class="section-tag tag-setup">LAB 01</div>
+    <h2>Setup Environment dengan VSCode</h2>
+    <p>Setup Python environment, install tools, dan konfigurasi VSCode agar siap untuk praktikum testing.</p>
+  </div>
+
+  <!-- STEP 1: Python -->
+  <h3>Step 1 — Install Python</h3>
+  <p>Download Python 3.11+ dari <code>python.org</code>. Saat install di Windows, centang <strong>"Add Python to PATH"</strong>.</p>
+  <div class="terminal">
+    <div class="terminal-header">
+      <div class="term-dot td1"></div><div class="term-dot td2"></div><div class="term-dot td3"></div>
+      <span class="terminal-label">Verifikasi di terminal</span>
+    </div>
+    <div class="terminal-body">
+      <div><span class="t-prompt">$ </span><span class="t-cmd">python --version</span></div>
+      <div><span class="t-out">Python 3.11.5</span></div>
+      <div><span class="t-prompt">$ </span><span class="t-cmd">pip --version</span></div>
+      <div><span class="t-out">pip 23.2.1 from .../site-packages/pip (python 3.11)</span></div>
+    </div>
+  </div>
+
+  <!-- STEP 2: VSCode -->
+  <h3>Step 2 — Install VSCode &amp; Extensions</h3>
+  <p>Download VSCode dari <code>code.visualstudio.com</code>, lalu install extension berikut via <strong>Extensions panel</strong> (<code>Ctrl+Shift+X</code>):</p>
+
+  <div style="display:flex;flex-direction:column;gap:10px;margin:16px 0;">
+    <div style="display:flex;gap:14px;align-items:flex-start;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;">
+      <div style="width:36px;height:36px;background:#3b82f6;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">🐍</div>
+      <div>
+        <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px;">Python <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text3);">by Microsoft</span></div>
+        <div style="font-size:12px;color:var(--text3);">IntelliSense, linting, debugging, dan integrasi testing. Extension wajib.</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);margin-top:5px;">ID: ms-python.python</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:14px;align-items:flex-start;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;">
+      <div style="width:36px;height:36px;background:#16a34a;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">✅</div>
+      <div>
+        <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px;">Python Test Explorer <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text3);">by LittleFoxTeam</span></div>
+        <div style="font-size:12px;color:var(--text3);">UI visual untuk menjalankan test per file/fungsi tanpa terminal. Sangat berguna saat praktikum.</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);margin-top:5px;">ID: LittleFoxTeam.vscode-python-test-adapter</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:14px;align-items:flex-start;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;">
+      <div style="width:36px;height:36px;background:#7c3aed;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">📊</div>
+      <div>
+        <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px;">Coverage Gutters <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text3);">by ryanluker</span></div>
+        <div style="font-size:12px;color:var(--text3);">Tampilkan coverage langsung di gutter editor — baris merah/hijau di kiri kode.</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);margin-top:5px;">ID: ryanluker.vscode-coverage-gutters</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:14px;align-items:flex-start;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;">
+      <div style="width:36px;height:36px;background:#0891b2;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">🗂️</div>
+      <div>
+        <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px;">Error Lens <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text3);">by Alexander</span></div>
+        <div style="font-size:12px;color:var(--text3);">Tampilkan error dan warning langsung inline di baris kode, bukan hanya di panel Problems.</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);margin-top:5px;">ID: usernamehw.errorlens</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: Buat folder & buka di VSCode -->
+  <h3>Step 3 — Buat Proyek &amp; Buka di VSCode</h3>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <strong>Buat folder proyek</strong>
+        <div class="terminal" style="margin-top:8px;">
+          <div class="terminal-header"><div class="term-dot td1"></div><div class="term-dot td2"></div><div class="term-dot td3"></div><span class="terminal-label">Terminal</span></div>
+          <div class="terminal-body">
+            <div><span class="t-prompt">$ </span><span class="t-cmd">mkdir praktikum_testing && cd praktikum_testing</span></div>
+            <div><span class="t-prompt">$ </span><span class="t-cmd">mkdir -p toko tests</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <strong>Buka folder di VSCode</strong>
+        <div class="terminal" style="margin-top:8px;">
+          <div class="terminal-header"><div class="term-dot td1"></div><div class="term-dot td2"></div><div class="term-dot td3"></div><span class="terminal-label">Terminal</span></div>
+          <div class="terminal-body">
+            <div><span class="t-prompt">$ </span><span class="t-cmd">code .</span></div>
+            <div><span class="t-out">VSCode terbuka dengan folder praktikum_testing</span></div>
+          </div>
+        </div>
+        <p style="margin-top:8px;font-size:12px;">Atau dari VSCode: <strong>File → Open Folder</strong> → pilih folder <code>praktikum_testing</code>.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <strong>Pilih Python Interpreter</strong>
+        <p>Tekan <code>Ctrl+Shift+P</code> → ketik <strong>"Python: Select Interpreter"</strong> → pilih Python 3.11+.</p>
+        <div class="callout callout-tip" style="margin-top:8px;">
+          <div class="callout-icon">💡</div>
+          <div class="callout-body"><strong>Tips</strong><p>Interpreter yang dipilih tampil di status bar bawah VSCode. Pastikan versi benar sebelum lanjut.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <strong>Buat Virtual Environment (opsional tapi direkomendasikan)</strong>
+        <div class="terminal" style="margin-top:8px;">
+          <div class="terminal-header"><div class="term-dot td1"></div><div class="term-dot td2"></div><div class="term-dot td3"></div><span class="terminal-label">Terminal di dalam VSCode (Ctrl+`)</span></div>
+          <div class="terminal-body">
+            <div><span class="t-prompt">$ </span><span class="t-cmd">python -m venv .venv</span></div>
+            <div><span class="t-out"># Windows:</span></div>
+            <div><span class="t-prompt">$ </span><span class="t-cmd">.venv\Scripts\activate</span></div>
+            <div><span class="t-out"># Mac/Linux:</span></div>
+            <div><span class="t-prompt">$ </span><span class="t-cmd">source .venv/bin/activate</span></div>
+            <div><span class="t-success">(.venv) $</span></div>
+          </div>
+        </div>
+        <p style="font-size:12px;margin-top:6px;">VSCode akan otomatis mendeteksi <code>.venv</code> dan menawarkan untuk memilihnya sebagai interpreter.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4: Install packages -->
+  <h3>Step 4 — Install Packages Testing</h3>
+  <div class="terminal">
+    <div class="terminal-header">
+      <div class="term-dot td1"></div><div class="term-dot td2"></div><div class="term-dot td3"></div>
+      <span class="terminal-label">Terminal VSCode (Ctrl+`)</span>
+    </div>
+    <div class="terminal-body">
+      <div><span class="t-prompt">(.venv) $ </span><span class="t-cmd">pip install pytest coverage pytest-cov</span></div>
+      <div><span class="t-success">Successfully installed pytest-7.4.3 coverage-7.3.2 pytest-cov-4.1.0</span></div>
+      <div>&nbsp;</div>
+      <div><span class="t-prompt">(.venv) $ </span><span class="t-cmd">pip freeze > requirements.txt</span></div>
+      <div><span class="t-out"># Simpan dependency untuk referensi</span></div>
+    </div>
+  </div>
+
+  <!-- STEP 5: Buat file -->
+  <h3>Step 5 — Buat Struktur File</h3>
+  <p>Di terminal VSCode, buat semua file yang dibutuhkan:</p>
+  <div class="terminal">
+    <div class="terminal-header">
+      <div class="term-dot td1"></div><div class="term-dot td2"></div><div class="term-dot td3"></div>
+      <span class="terminal-label">Terminal VSCode</span>
+    </div>
+    <div class="terminal-body">
+      <div><span class="t-out"># Windows (PowerShell)</span></div>
+      <div><span class="t-prompt">$ </span><span class="t-cmd">New-Item toko\__init__.py, toko\diskon.py -Force</span></div>
+      <div><span class="t-prompt">$ </span><span class="t-cmd">New-Item tests\__init__.py, tests\test_coverage.py, tests\test_blackbox.py -Force</span></div>
+      <div>&nbsp;</div>
+      <div><span class="t-out"># Mac/Linux (bash)</span></div>
+      <div><span class="t-prompt">$ </span><span class="t-cmd">touch toko/__init__.py toko/diskon.py</span></div>
+      <div><span class="t-prompt">$ </span><span class="t-cmd">touch tests/__init__.py tests/test_coverage.py tests/test_blackbox.py</span></div>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-filename">Hasil akhir di Explorer VSCode</span>
+      <span class="code-lang">TREE</span>
+    </div>
+    <div class="code-body"><pre>📁 praktikum_testing/
+├── 📁 <span class="str">.venv/</span>                     <span class="cmt"># virtual environment</span>
+├── 📁 <span class="str">toko/</span>
+│   ├── 📄 <span class="str">__init__.py</span>
+│   └── 📄 <span class="str">diskon.py</span>              <span class="cmt"># ← kode yang akan diuji</span>
+├── 📁 <span class="str">tests/</span>
+│   ├── 📄 <span class="str">__init__.py</span>
+│   ├── 📄 <span class="str">test_coverage.py</span>       <span class="cmt"># ← Lab A</span>
+│   └── 📄 <span class="str">test_blackbox.py</span>        <span class="cmt"># ← Lab B</span>
+├── 📄 <span class="str">pytest.ini</span>
+└── 📄 <span class="str">requirements.txt</span></pre></div>
+  </div>
+
+  <!-- STEP 6: Konfigurasi pytest -->
+  <h3>Step 6 — Konfigurasi pytest.ini</h3>
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-filename">pytest.ini</span>
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+    </div>
+    <div class="code-body"><pre>[pytest]
+testpaths = tests
+addopts = --tb=short -v --cov=toko --cov-report=term-missing --cov-report=lcov</pre></div>
+  </div>
+
+  <div class="callout callout-info">
+    <div class="callout-icon">ℹ️</div>
+    <div class="callout-body">
+      <strong>Mengapa <code>--cov-report=lcov</code>?</strong>
+      <p>Extension <strong>Coverage Gutters</strong> di VSCode membaca file <code>lcov.info</code> yang dihasilkan flag ini. Tanpanya, gutter indicator tidak muncul di editor.</p>
+    </div>
+  </div>
+
+  <!-- STEP 7: Konfigurasi VSCode untuk Testing -->
+  <h3>Step 7 — Aktifkan Testing Panel di VSCode</h3>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <strong>Buka Command Palette</strong>
+        <p>Tekan <code>Ctrl+Shift+P</code> → ketik <strong>"Python: Configure Tests"</strong> → tekan Enter.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <strong>Pilih framework pytest</strong>
+        <p>Pilih <strong>pytest</strong> (bukan unittest) → pilih folder <code>tests</code> sebagai test directory.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <strong>Buka Testing Panel</strong>
+        <p>Klik ikon flask (🧪) di sidebar kiri, atau tekan <code>Ctrl+Shift+T</code>. Semua test akan muncul sebagai tree.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <strong>Aktifkan Coverage Gutters</strong>
+        <p>Setelah jalankan pytest, tekan <code>Ctrl+Shift+P</code> → <strong>"Coverage Gutters: Display Coverage"</strong>. Baris hijau/merah akan muncul di gutter kiri editor.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- settings.json -->
+  <h3>settings.json (opsional — konfigurasi otomatis)</h3>
+  <p>Buat file <code>.vscode/settings.json</code> untuk konfigurasi yang konsisten di semua mesin:</p>
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-filename">.vscode/settings.json</span>
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+    </div>
+    <div class="code-body"><pre>{
+  <span class="str">"python.testing.pytestEnabled"</span>: <span class="kw">true</span>,
+  <span class="str">"python.testing.unittestEnabled"</span>: <span class="kw">false</span>,
+  <span class="str">"python.testing.pytestArgs"</span>: [<span class="str">"tests"</span>],
+  <span class="str">"python.defaultInterpreterPath"</span>: <span class="str">"./.venv/Scripts/python"</span>,
+  <span class="str">"coverage-gutters.coverageFileNames"</span>: [<span class="str">"lcov.info"</span>],
+  <span class="str">"coverage-gutters.showLineCoverage"</span>: <span class="kw">true</span>,
+  <span class="str">"coverage-gutters.showRulerCoverage"</span>: <span class="kw">true</span>,
+  <span class="str">"editor.rulers"</span>: [<span class="num">88</span>],
+  <span class="str">"python.analysis.typeCheckingMode"</span>: <span class="str">"basic"</span>
+}</pre></div>
+  </div>
+
+  <div class="callout callout-warn">
+    <div class="callout-icon">⚠️</div>
+    <div class="callout-body">
+      <strong>Windows vs Mac/Linux</strong>
+      <p>Di Windows, path interpreter adalah <code>.venv/Scripts/python</code>. Di Mac/Linux: <code>.venv/bin/python</code>. Sesuaikan nilai <code>python.defaultInterpreterPath</code> di atas.</p>
+    </div>
+  </div>
+
+  <!-- Verifikasi final -->
+  <h3>Verifikasi Setup</h3>
+  <div class="terminal">
+    <div class="terminal-header">
+      <div class="term-dot td1"></div><div class="term-dot td2"></div><div class="term-dot td3"></div>
+      <span class="terminal-label">Terminal VSCode — pastikan semua OK</span>
+    </div>
+    <div class="terminal-body">
+      <div><span class="t-prompt">(.venv) $ </span><span class="t-cmd">pytest --collect-only</span></div>
+      <div><span class="t-out">========================= test session starts ==========================</span></div>
+      <div><span class="t-out">platform win32 -- Python 3.11.5, pytest-7.4.3, pluggy-1.3.0</span></div>
+      <div><span class="t-success">collected 0 items</span></div>
+      <div><span class="t-out">(belum ada test — normal, file masih kosong)</span></div>
+      <div>&nbsp;</div>
+      <div><span class="t-prompt">(.venv) $ </span><span class="t-cmd">coverage --version</span></div>
+      <div><span class="t-success">Coverage.py, version 7.3.2</span></div>
+    </div>
+  </div>
+
+  <div class="task-card">
+    <div class="task-header">
+      <div class="task-icon">🎯</div>
+      <div>
+        <div class="task-title">Tugas Lab 01</div>
+        <div class="task-num">Centang setelah selesai</div>
+      </div>
+    </div>
+    <div class="task-items">
+      <div class="task-item">
+        <div class="task-check" onclick="toggleCheck(this)"></div>
+        Python 3.11+ terinstall dan terdeteksi di terminal
+      </div>
+      <div class="task-item">
+        <div class="task-check" onclick="toggleCheck(this)"></div>
+        VSCode terbuka dengan folder <code>praktikum_testing</code>
+      </div>
+      <div class="task-item">
+        <div class="task-check" onclick="toggleCheck(this)"></div>
+        4 extension VSCode terinstall (Python, Test Explorer, Coverage Gutters, Error Lens)
+      </div>
+      <div class="task-item">
+        <div class="task-check" onclick="toggleCheck(this)"></div>
+        Virtual environment <code>.venv</code> aktif (terlihat di status bar VSCode)
+      </div>
+      <div class="task-item">
+        <div class="task-check" onclick="toggleCheck(this)"></div>
+        <code>pytest --collect-only</code> berjalan tanpa error
+      </div>
+      <div class="task-item">
+        <div class="task-check" onclick="toggleCheck(this)"></div>
+        Testing panel (ikon flask 🧪) muncul di sidebar VSCode
+      </div>
+    </div>
+  </div>
+
+  <div class="section-nav">
+    <button class="btn btn-secondary" onclick="goTo(0)">← Kembali</button>
+    <button class="btn btn-primary" onclick="goTo(2)">Studi Kasus →</button>
+  </div>
+</section>
+
+<!-- SECTION 2: STUDI KASUS -->
+<section class="section" id="sec-2">
+  <div class="section-header">
+    <div class="section-tag tag-setup">LAB 02</div>
+    <h2>Studi Kasus: Sistem Diskon Toko Online</h2>
+    <p>Ini adalah kode yang akan kita uji sepanjang praktikum. Baca dan pahami setiap baris sebelum menulis test.</p>
+  </div>
+
+  <div class="callout callout-info">
+    <div class="callout-icon">📋</div>
+    <div class="callout-body">
+      <strong>Konteks Bisnis</strong>
+      <p>Sebuah toko online memiliki dua fungsi utama: <code>hitung_diskon()</code> yang menghitung persentase diskon berdasarkan level member dan jumlah item, dan <code>validasi_voucher()</code> yang memvalidasi kode voucher.</p>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-filename">toko/diskon.py</span>
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+    </div>
+    <div class="code-body"><pre><span class="cmt"># toko/diskon.py
+# Sistem kalkulasi diskon toko online
+# Digunakan sebagai subject under test (SUT) di praktikum ini</span>
+
+<span class="kw">class</span> <span class="fn">MemberLevel</span>:
+    REGULAR = <span class="str">"REGULAR"</span>
+    SILVER  = <span class="str">"SILVER"</span>
+    GOLD    = <span class="str">"GOLD"</span>
+    PLATINUM = <span class="str">"PLATINUM"</span>
+
+
+<span class="kw">def</span> <span class="fn">hitung_diskon</span>(harga: <span class="fn">float</span>, member_level: <span class="fn">str</span>, kuantitas: <span class="fn">int</span>) -> <span class="fn">float</span>:
+    <span class="str">"""
+    Hitung persentase diskon berdasarkan level member dan kuantitas.
+
+    Rules:
+    - Harga harus > 0, kuantitas harus >= 1
+    - REGULAR : tidak ada diskon
+    - SILVER  : diskon 5%, +5% jika beli >= 5 item
+    - GOLD    : diskon 10%, +5% jika beli >= 5 item
+    - PLATINUM: diskon 20%, +5% jika beli >= 10 item, max diskon 25%
+
+    Returns: persentase diskon (0.0 – 25.0)
+    Raises: ValueError jika input tidak valid
+    """</span>
+    <span class="cmt"># Validasi input</span>
+    <span class="kw">if</span> harga <= <span class="num">0</span>:
+        <span class="kw">raise</span> <span class="fn">ValueError</span>(<span class="str">f"Harga harus lebih dari 0, bukan {harga}"</span>)
+    <span class="kw">if</span> kuantitas < <span class="num">1</span>:
+        <span class="kw">raise</span> <span class="fn">ValueError</span>(<span class="str">f"Kuantitas minimal 1, bukan {kuantitas}"</span>)
+
+    valid_levels = {MemberLevel.REGULAR, MemberLevel.SILVER,
+                    MemberLevel.GOLD, MemberLevel.PLATINUM}
+    <span class="kw">if</span> member_level <span class="kw">not in</span> valid_levels:
+        <span class="kw">raise</span> <span class="fn">ValueError</span>(<span class="str">f"Member level tidak valid: {member_level}"</span>)
+
+    <span class="cmt"># Kalkulasi diskon base</span>
+    <span class="kw">if</span> member_level == MemberLevel.REGULAR:
+        diskon = <span class="num">0.0</span>
+
+    <span class="kw">elif</span> member_level == MemberLevel.SILVER:
+        diskon = <span class="num">5.0</span>
+        <span class="kw">if</span> kuantitas >= <span class="num">5</span>:
+            diskon += <span class="num">5.0</span>
+
+    <span class="kw">elif</span> member_level == MemberLevel.GOLD:
+        diskon = <span class="num">10.0</span>
+        <span class="kw">if</span> kuantitas >= <span class="num">5</span>:
+            diskon += <span class="num">5.0</span>
+
+    <span class="kw">else</span>:  <span class="cmt"># PLATINUM</span>
+        diskon = <span class="num">20.0</span>
+        <span class="kw">if</span> kuantitas >= <span class="num">10</span>:
+            diskon += <span class="num">5.0</span>
+        <span class="kw">if</span> diskon > <span class="num">25.0</span>:
+            diskon = <span class="num">25.0</span>
+
+    <span class="kw">return</span> diskon
+
+
+<span class="kw">def</span> <span class="fn">validasi_voucher</span>(kode_voucher: <span class="fn">str</span>, total_belanja: <span class="fn">float</span>) -> <span class="fn">dict</span>:
+    <span class="str">"""
+    Validasi kode voucher dan kembalikan detail voucher.
+
+    Voucher yang valid:
+    - HEMAT10  : diskon Rp 10.000, min belanja Rp 50.000
+    - HEMAT25  : diskon Rp 25.000, min belanja Rp 100.000
+    - GRATIS50 : diskon Rp 50.000, min belanja Rp 200.000
+
+    Returns: dict {valid, pesan, nilai_diskon}
+    """</span>
+    voucher_db = {
+        <span class="str">"HEMAT10"</span>:  {<span class="str">"diskon"</span>: <span class="num">10000</span>,  <span class="str">"min_belanja"</span>: <span class="num">50000</span>},
+        <span class="str">"HEMAT25"</span>:  {<span class="str">"diskon"</span>: <span class="num">25000</span>,  <span class="str">"min_belanja"</span>: <span class="num">100000</span>},
+        <span class="str">"GRATIS50"</span>: {<span class="str">"diskon"</span>: <span class="num">50000</span>,  <span class="str">"min_belanja"</span>: <span class="num">200000</span>},
+    }
+
+    kode_upper = kode_voucher.upper().strip()
+
+    <span class="kw">if</span> kode_upper <span class="kw">not in</span> voucher_db:
+        <span class="kw">return</span> {<span class="str">"valid"</span>: <span class="kw">False</span>, <span class="str">"pesan"</span>: <span class="str">"Kode voucher tidak ditemukan"</span>, <span class="str">"nilai_diskon"</span>: <span class="num">0</span>}
+
+    voucher = voucher_db[kode_upper]
+    <span class="kw">if</span> total_belanja < voucher[<span class="str">"min_belanja"</span>]:
+        <span class="kw">return</span> {
+            <span class="str">"valid"</span>: <span class="kw">False</span>,
+            <span class="str">"pesan"</span>: <span class="str">f"Minimum belanja Rp {voucher['min_belanja']:,}"</span>,
+            <span class="str">"nilai_diskon"</span>: <span class="num">0</span>
+        }
+
+    <span class="kw">return</span> {<span class="str">"valid"</span>: <span class="kw">True</span>, <span class="str">"pesan"</span>: <span class="str">"Voucher berhasil diterapkan"</span>, <span class="str">"nilai_diskon"</span>: voucher[<span class="str">"diskon"</span>]}</pre></div>
+  </div>
+
+  <h3>Ringkasan Business Rules</h3>
+  <table class="data-table">
+    <thead><tr><th>Level</th><th>Diskon Base</th><th>Bonus Kuantitas</th><th>Maks Diskon</th></tr></thead>
+    <tbody>
+      <tr><td>REGULAR</td><td>0%</td><td>—</td><td>0%</td></tr>
+      <tr><td>SILVER</td><td>5%</td><td>+5% jika qty ≥ 5</td><td>10%</td></tr>
+      <tr><td>GOLD</td><td>10%</td><td>+5% jika qty ≥ 5</td><td>15%</td></tr>
+      <tr><td class="td-key">PLATINUM</td><td>20%</td><td>+5% jika qty ≥ 10</td><td class="td-pass">25%</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout callout-warn">
+    <div class="callout-icon">⚠️</div>
+    <div class="callout-body">
+      <strong>Perhatikan Bug Tersembunyi</strong>
+      <p>Ada satu bug halus di fungsi <code>hitung_diskon()</code>. Kita akan menemukannya saat Lab Black Box.</p>
+    </div>
+  </div>
+
+  <div class="section-nav">
+    <button class="btn btn-secondary" onclick="goTo(1)">← Kembali</button>
+    <button class="btn btn-primary" onclick="goTo(3)">Lab A: Statement Coverage →</button>
+  </div>
+</section>
+
+<!-- SECTION 3: STATEMENT COVERAGE -->
+<section class="section" id="sec-3">
+  <div class="section-header">
+    <div class="section-tag tag-coverage">LAB A · 03</div>
+    <h2>Statement Coverage</h2>
+    <p>Pastikan setiap baris kode dieksekusi minimal satu kali oleh test suite.</p>
+  </div>
+
+  <div class="concept-grid">
+    <div class="concept-card">
+      <div class="cc-icon">📏</div>
+      <div class="cc-title">Definisi</div>
+      <div class="cc-desc">Persentase statement (baris kode yang bisa dieksekusi) yang dieksekusi oleh test suite.</div>
+      <div class="cc-example">Coverage = (stmt dieksekusi / total stmt) × 100%</div>
+    </div>
+    <div class="concept-card">
+      <div class="cc-icon">🎯</div>
+      <div class="cc-title">Target</div>
+      <div class="cc-desc">Idealnya ≥ 80% untuk production code. 100% berarti semua baris pernah dijalankan.</div>
+      <div class="cc-example">Kita target: 100% statement coverage</div>
+    </div>
+  </div>
+
+  <h3>Test Awal — Coverage Rendah</h3>
+  <p>Mulai dengan hanya satu test. Lihat berapa statement coverage yang dihasilkan.</p>
+
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-filename">tests/test_coverage.py — versi awal</span>
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+    </div>
+    <div class="code-body"><pre><span class="kw">import</span> pytest
+<span class="kw">from</span> toko.diskon <span class="kw">import</span> hitung_diskon, validasi_voucher, MemberLevel
+
+<span class="dec">@pytest.mark.parametrize</span>(<span class="str">"harga,level,qty,expected"</span>, [
+    (<span class="num">100000</span>, MemberLevel.REGULAR, <span class="num">1</span>, <span class="num">0.0</span>),   <span class="cmt"># hanya satu test case</span>
+])
+<span class="kw">def</span> <span class="fn">test_diskon_awal</span>(harga, level, qty, expected):
+    result = hitung_diskon(harga, level, qty)
+    <span class="kw">assert</span> result == expected</pre></div>
+  </div>
+
+  <div class="terminal">
+    <div class="terminal-header">
+      <div class="term-dot td1"></div><div class="term-dot td2"></div><div class="term-dot td3"></div>
+      <span class="terminal-label">Hasil pytest — coverage rendah</span>
+    </div>
+    <div class="terminal-body">
+      <div><span class="t-prompt">$ </span><span class="t-cmd">pytest tests/test_coverage.py -v --cov=toko --cov-report=term-missing</span></div>
+      <div>&nbsp;</div>
+      <div><span class="t-info">Name              Stmts   Miss  Cover   Missing</span></div>
+      <div><span class="t-info">-----------------------------------------------</span></div>
+      <div><span class="t-warn">toko/diskon.py       42     28    33%   14-16,19-21,27-31,35-40,44-56</span></div>
+      <div>&nbsp;</div>
+      <div><span class="t-warn">⚠ Coverage hanya 33% — banyak baris tidak tersentuh!</span></div>
+    </div>
+  </div>
+
+  <div class="coverage-viz" id="cov-viz-1">
+    <div class="cov-title">Coverage sebelum penambahan test</div>
+    <div class="cov-row">
+      <div class="cov-label">hitung_diskon()</div>
+      <div class="cov-bar"><div class="cov-fill fill-low" data-target="33">33%</div></div>
+    </div>
+    <div class="cov-row">
+      <div class="cov-label">validasi_voucher()</div>
+      <div class="cov-bar"><div class="cov-fill fill-low" data-target="0">0%</div></div>
+    </div>
+    <div class="cov-row">
+      <div class="cov-label">Total</div>
+      <div class="cov-bar"><div class="cov-fill fill-low" data-target="33">33%</div></div>
+    </div>
+  </div>
+
+  <h3>Test Lengkap — 100% Statement Coverage</h3>
+  <p>Tambahkan test untuk setiap cabang kondisi agar semua statement tereksekusi.</p>
+
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-filename">tests/test_coverage.py — statement coverage 100%</span>
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+    </div>
+    <div class="code-body"><pre><span class="kw">import</span> pytest
+<span class="kw">from</span> toko.diskon <span class="kw">import</span> hitung_diskon, validasi_voucher, MemberLevel
+
+
+<span class="cmt"># ── hitung_diskon: semua member level ──────────────────────────────────</span>
+<span class="dec">@pytest.mark.parametrize</span>(<span class="str">"harga,level,qty,expected"</span>, [
+    <span class="cmt"># REGULAR — diskon 0%</span>
+    (<span class="num">100000</span>, MemberLevel.REGULAR,  <span class="num">1</span>, <span class="num">0.0</span>),
+
+    <span class="cmt"># SILVER — diskon 5%, tanpa bonus qty</span>
+    (<span class="num">100000</span>, MemberLevel.SILVER,   <span class="num">1</span>, <span class="num">5.0</span>),
+
+    <span class="cmt"># SILVER — diskon 10%, dengan bonus qty >= 5</span>
+    (<span class="num">100000</span>, MemberLevel.SILVER,   <span class="num">5</span>, <span class="num">10.0</span>),
+
+    <span class="cmt"># GOLD — diskon 10%, tanpa bonus qty</span>
+    (<span class="num">100000</span>, MemberLevel.GOLD,     <span class="num">1</span>, <span class="num">10.0</span>),
+
+    <span class="cmt"># GOLD — diskon 15%, dengan bonus qty >= 5</span>
+    (<span class="num">100000</span>, MemberLevel.GOLD,     <span class="num">5</span>, <span class="num">15.0</span>),
+
+    <span class="cmt"># PLATINUM — diskon 20%, tanpa bonus qty</span>
+    (<span class="num">100000</span>, MemberLevel.PLATINUM, <span class="num">1</span>, <span class="num">20.0</span>),
+
+    <span class="cmt"># PLATINUM — diskon 25%, dengan bonus qty >= 10</span>
+    (<span class="num">100000</span>, MemberLevel.PLATINUM, <span class="num">10</span>, <span class="num">25.0</span>),
+])
+<span class="kw">def</span> <span class="fn">test_hitung_diskon_statement</span>(harga, level, qty, expected):
+    <span class="str">"""Memastikan semua statement di hitung_diskon tereksekusi."""</span>
+    <span class="kw">assert</span> hitung_diskon(harga, level, qty) == expected
+
+
+<span class="cmt"># ── hitung_diskon: validasi input error ────────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">test_hitung_diskon_harga_nol</span>():
+    <span class="kw">with</span> pytest.raises(ValueError, match=<span class="str">"Harga harus"</span>):
+        hitung_diskon(<span class="num">0</span>, MemberLevel.REGULAR, <span class="num">1</span>)
+
+<span class="kw">def</span> <span class="fn">test_hitung_diskon_harga_negatif</span>():
+    <span class="kw">with</span> pytest.raises(ValueError):
+        hitung_diskon(<span class="num">-100</span>, MemberLevel.REGULAR, <span class="num">1</span>)
+
+<span class="kw">def</span> <span class="fn">test_hitung_diskon_qty_nol</span>():
+    <span class="kw">with</span> pytest.raises(ValueError, match=<span class="str">"Kuantitas minimal"</span>):
+        hitung_diskon(<span class="num">100000</span>, MemberLevel.REGULAR, <span class="num">0</span>)
+
+<span class="kw">def</span> <span class="fn">test_hitung_diskon_level_invalid</span>():
+    <span class="kw">with</span> pytest.raises(ValueError, match=<span class="str">"tidak valid"</span>):
+        hitung_diskon(<span class="num">100000</span>, <span class="str">"DIAMOND"</span>, <span class="num">1</span>)
+
+
+<span class="cmt"># ── validasi_voucher: semua path ───────────────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">test_voucher_tidak_ditemukan</span>():
+    result = validasi_voucher(<span class="str">"TIDAKADA"</span>, <span class="num">100000</span>)
+    <span class="kw">assert</span> result[<span class="str">"valid"</span>] == <span class="kw">False</span>
+
+<span class="kw">def</span> <span class="fn">test_voucher_belanja_kurang</span>():
+    result = validasi_voucher(<span class="str">"HEMAT10"</span>, <span class="num">30000</span>)  <span class="cmt"># min 50.000</span>
+    <span class="kw">assert</span> result[<span class="str">"valid"</span>] == <span class="kw">False</span>
+    <span class="kw">assert</span> <span class="str">"50,000"</span> <span class="kw">in</span> result[<span class="str">"pesan"</span>]
+
+<span class="kw">def</span> <span class="fn">test_voucher_valid</span>():
+    result = validasi_voucher(<span class="str">"HEMAT10"</span>, <span class="num">50000</span>)
+    <span class="kw">assert</span> result[<span class="str">"valid"</span>] == <span class="kw">True</span>
+    <span class="kw">assert</span> result[<span class="str">"nilai_diskon"</span>] == <span class="num">10000</span></pre></div>
+  </div>
+
+  <div class="terminal">
+    <div class="terminal-header">
+      <div class="term-dot td1"></div><div class="term-dot td2"></div><div class="term-dot td3"></div>
+      <span class="terminal-label">Hasil setelah test lengkap</span>
+    </div>
+    <div class="terminal-body">
+      <div><span class="t-prompt">$ </span><span class="t-cmd">pytest tests/test_coverage.py -v --cov=toko --cov-report=term-missing</span></div>
+      <div>&nbsp;</div>
+      <div><span class="t-success">PASSED tests/test_coverage.py::test_hitung_diskon_statement[...] (x7)</span></div>
+      <div><span class="t-success">PASSED tests/test_coverage.py::test_hitung_diskon_harga_nol</span></div>
+      <div><span class="t-success">PASSED tests/test_coverage.py::test_voucher_valid</span></div>
+      <div>&nbsp;</div>
+      <div><span class="t-info">Name              Stmts   Miss  Cover</span></div>
+      <div><span class="t-info">-----------------------------------</span></div>
+      <div><span class="t-success">toko/diskon.py       42      0   100%</span></div>
+    </div>
+  </div>
+
+  <div class="coverage-viz">
+    <div class="cov-title">Coverage setelah test lengkap</div>
+    <div class="cov-row">
+      <div class="cov-label">hitung_diskon()</div>
+      <div class="cov-bar"><div class="cov-fill fill-high" data-target="100">100%</div></div>
+    </div>
+    <div class="cov-row">
+      <div class="cov-label">validasi_voucher()</div>
+      <div class="cov-bar"><div class="cov-fill fill-high" data-target="100">100%</div></div>
+    </div>
+    <div class="cov-row">
+      <div class="cov-label">Total</div>
+      <div class="cov-bar"><div class="cov-fill fill-high" data-target="100">100%</div></div>
+    </div>
+  </div>
+
+  <div class="task-card">
+    <div class="task-header">
+      <div class="task-icon">🎯</div>
+      <div>
+        <div class="task-title">Tugas Lab 03</div>
+      </div>
+    </div>
+    <div class="task-items">
+      <div class="task-item">
+        <div class="task-check" onclick="toggleCheck(this)"></div>
+        Salin kode ke <code>tests/test_coverage.py</code> dan jalankan
+      </div>
+      <div class="task-item">
+        <div class="task-check" onclick="toggleCheck(this)"></div>
+        Verifikasi coverage = 100% di output terminal
+      </div>
+      <div class="task-item">
+        <div class="task-check" onclick="toggleCheck(this)"></div>
+        Catat: berapa test case dibutuhkan untuk 100% statement coverage?
+      </div>
+    </div>
+  </div>
+
+  <div class="section-nav">
+    <button class="btn btn-secondary" onclick="goTo(2)">← Kembali</button>
+    <button class="btn btn-primary" onclick="goTo(4)">Branch Coverage →</button>
+  </div>
+</section>
+
+<!-- SECTION 4: BRANCH COVERAGE -->
+<section class="section" id="sec-4">
+  <div class="section-header">
+    <div class="section-tag tag-coverage">LAB A · 04</div>
+    <h2>Branch Coverage</h2>
+    <p>Pastikan setiap outcome dari setiap decision point (true/false) diuji — lebih kuat dari statement coverage.</p>
+  </div>
+
+  <div class="callout callout-info">
+    <div class="callout-icon">💡</div>
+    <div class="callout-body">
+      <strong>Mengapa Branch Coverage Lebih Kuat?</strong>
+      <p>Statement coverage bisa mencapai 100% tanpa menguji cabang <code>False</code> dari kondisi IF. Branch coverage memaksa pengujian <strong>kedua</strong> outcome (True dan False) dari setiap decision point.</p>
+    </div>
+  </div>
+
+  <h3>Identifikasi Semua Branch</h3>
+  <p>Mari petakan semua decision point di <code>hitung_diskon()</code>:</p>
+
+  <table class="data-table">
+    <thead><tr><th>Baris</th><th>Kondisi</th><th>Branch True</th><th>Branch False</th></tr></thead>
+    <tbody>
+      <tr><td>L15</td><td><code>harga &lt;= 0</code></td><td>raise ValueError</td><td class="td-key">lanjut</td></tr>
+      <tr><td>L17</td><td><code>kuantitas &lt; 1</code></td><td>raise ValueError</td><td class="td-key">lanjut</td></tr>
+      <tr><td>L21</td><td><code>level not in valid</code></td><td>raise ValueError</td><td class="td-key">lanjut</td></tr>
+      <tr><td>L24</td><td><code>level == REGULAR</code></td><td>diskon=0</td><td class="td-key">cek SILVER</td></tr>
+      <tr><td>L26</td><td><code>level == SILVER</code></td><td>diskon=5</td><td class="td-key">cek GOLD</td></tr>
+      <tr><td>L28</td><td><code>kuantitas >= 5</code> (SILVER)</td><td class="td-key">+5%</td><td>skip</td></tr>
+      <tr><td>L31</td><td><code>level == GOLD</code></td><td>diskon=10</td><td class="td-key">else PLATINUM</td></tr>
+      <tr><td>L33</td><td><code>kuantitas >= 5</code> (GOLD)</td><td class="td-key">+5%</td><td>skip</td></tr>
+      <tr><td>L37</td><td><code>kuantitas >= 10</code> (PLAT)</td><td class="td-key">+5%</td><td>skip</td></tr>
+      <tr><td>L39</td><td><code>diskon > 25</code></td><td>cap=25</td><td class="td-key">skip</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Analisis: Apakah Statement Coverage Kita Sudah Cukup?</h3>
+  <p>Test dari Lab 03 sudah cover semua statement. Tapi perhatikan branch <strong>kuantitas &gt;= 10 (False)</strong> untuk PLATINUM — test kita dengan qty=10 hanya menguji branch True. Kita belum menguji PLATINUM dengan qty &lt; 10!</p>
+
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-filename">tests/test_coverage.py — tambahan untuk branch coverage</span>
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+    </div>
+    <div class="code-body"><pre><span class="cmt"># Tambahkan ke file test_coverage.py yang sudah ada
+# Test-test ini mengisi gap branch coverage</span>
+
+<span class="dec">@pytest.mark.parametrize</span>(<span class="str">"harga,level,qty,expected"</span>, [
+    <span class="cmt"># Branch: SILVER qty < 5 (False branch dari kuantitas >= 5)</span>
+    (<span class="num">100000</span>, MemberLevel.SILVER,   <span class="num">4</span>,  <span class="num">5.0</span>),   <span class="cmt"># qty tepat di bawah threshold</span>
+
+    <span class="cmt"># Branch: GOLD qty < 5 (False branch dari kuantitas >= 5)</span>
+    (<span class="num">100000</span>, MemberLevel.GOLD,     <span class="num">4</span>, <span class="num">10.0</span>),   <span class="cmt"># qty tepat di bawah threshold</span>
+
+    <span class="cmt"># Branch: PLATINUM qty < 10 (False branch dari kuantitas >= 10)</span>
+    (<span class="num">100000</span>, MemberLevel.PLATINUM, <span class="num">9</span>, <span class="num">20.0</span>),   <span class="cmt"># qty tepat di bawah threshold</span>
+
+    <span class="cmt"># Branch: cap 25% — diskon tidak melebihi 25% (sudah ada, konfirmasi)</span>
+    (<span class="num">100000</span>, MemberLevel.PLATINUM, <span class="num">10</span>, <span class="num">25.0</span>),  <span class="cmt"># 20+5=25, tepat di batas cap</span>
+])
+<span class="kw">def</span> <span class="fn">test_hitung_diskon_branch</span>(harga, level, qty, expected):
+    <span class="str">"""Memastikan kedua branch (true/false) dari setiap kondisi diuji."""</span>
+    <span class="kw">assert</span> hitung_diskon(harga, level, qty) == expected
+
+
+<span class="cmt"># Branch untuk validasi_voucher</span>
+<span class="kw">def</span> <span class="fn">test_voucher_hemat25_valid</span>():
+    <span class="str">"""Branch: voucher HEMAT25 dengan belanja cukup."""</span>
+    result = validasi_voucher(<span class="str">"HEMAT25"</span>, <span class="num">100000</span>)
+    <span class="kw">assert</span> result[<span class="str">"valid"</span>] == <span class="kw">True</span>
+    <span class="kw">assert</span> result[<span class="str">"nilai_diskon"</span>] == <span class="num">25000</span>
+
+<span class="kw">def</span> <span class="fn">test_voucher_gratis50_valid</span>():
+    <span class="str">"""Branch: voucher GRATIS50."""</span>
+    result = validasi_voucher(<span class="str">"gratis50"</span>, <span class="num">200000</span>)  <span class="cmt"># test case-insensitive</span>
+    <span class="kw">assert</span> result[<span class="str">"valid"</span>] == <span class="kw">True</span>
+    <span class="kw">assert</span> result[<span class="str">"nilai_diskon"</span>] == <span class="num">50000</span></pre></div>
+  </div>
+
+  <div class="callout callout-tip">
+    <div class="callout-icon">🔍</div>
+    <div class="callout-body">
+      <strong>Pelajaran Penting</strong>
+      <p>Perhatikan test <code>qty=4</code> vs <code>qty=5</code> untuk SILVER dan GOLD. Keduanya dibutuhkan untuk branch coverage penuh, meskipun statement coverage sudah 100% tanpanya. Inilah mengapa branch coverage &gt; statement coverage.</p>
+    </div>
+  </div>
+
+  <div class="task-card">
+    <div class="task-header">
+      <div class="task-icon">🎯</div>
+      <div><div class="task-title">Tugas Lab 04</div></div>
+    </div>
+    <div class="task-items">
+      <div class="task-item">
+        <div class="task-check" onclick="toggleCheck(this)"></div>
+        Tambahkan test branch ke file yang sudah ada
+      </div>
+      <div class="task-item">
+        <div class="task-check" onclick="toggleCheck(this)"></div>
+        Jalankan <code>pytest --cov=toko --cov-branch</code> (flag <code>--cov-branch</code> untuk branch coverage)
+      </div>
+      <div class="task-item">
+        <div class="task-check" onclick="toggleCheck(this)"></div>
+        Identifikasi dan catat: berapa branch tambahan yang dibutuhkan vs statement coverage?
+      </div>
+      <div class="task-item">
+        <div class="task-check" onclick="toggleCheck(this)"></div>
+        Jawab: mengapa branch coverage lebih baik dari statement coverage?
+      </div>
+    </div>
+  </div>
+
+  <div class="section-nav">
+    <button class="btn btn-secondary" onclick="goTo(3)">← Kembali</button>
+    <button class="btn btn-primary" onclick="goTo(5)">Laporan Coverage →</button>
+  </div>
+</section>
+
+<!-- SECTION 5: LAPORAN COVERAGE -->
+<section class="section" id="sec-5">
+  <div class="section-header">
+    <div class="section-tag tag-coverage">LAB A · 05</div>
+    <h2>Laporan Coverage HTML</h2>
+    <p>Generate laporan visual interaktif yang menunjukkan baris mana yang tercover dan mana yang tidak.</p>
+  </div>
+
+  <h3>Generate Laporan HTML</h3>
+  <div class="terminal">
+    <div class="terminal-header">
+      <div class="term-dot td1"></div><div class="term-dot td2"></div><div class="term-dot td3"></div>
+      <span class="terminal-label">Terminal</span>
+    </div>
+    <div class="terminal-body">
+      <div><span class="t-prompt">$ </span><span class="t-cmd">pytest --cov=toko --cov-branch --cov-report=html --cov-report=term-missing</span></div>
+      <div>&nbsp;</div>
+      <div><span class="t-success">---------- coverage: platform linux ----------</span></div>
+      <div><span class="t-info">Name              Stmts   Miss Branch BrPart  Cover</span></div>
+      <div><span class="t-info">---------------------------------------------------</span></div>
+      <div><span class="t-success">toko/diskon.py       42      0     18      0   100%</span></div>
+      <div>&nbsp;</div>
+      <div><span class="t-success">Coverage HTML written to dir htmlcov/</span></div>
+      <div><span class="t-out">Buka: htmlcov/index.html di browser Anda</span></div>
+    </div>
+  </div>
+
+  <div class="callout callout-info">
+    <div class="callout-icon">📊</div>
+    <div class="callout-body">
+      <strong>Interpretasi Laporan HTML</strong>
+      <p>Baris <span style="background:#0d4a1e;color:#3fb950;padding:1px 4px;border-radius:2px;font-family:monospace;font-size:12px;">hijau</span> = tereksekusi. Baris <span style="background:#3d0e0e;color:#f85149;padding:1px 4px;border-radius:2px;font-family:monospace;font-size:12px;">merah</span> = tidak pernah dieksekusi. Baris <span style="background:#3d2f0e;color:#e3b341;padding:1px 4px;border-radius:2px;font-family:monospace;font-size:12px;">kuning</span> = partial branch (salah satu branch tidak diuji).</p>
+    </div>
+  </div>
+
+  <h3>Coverage Summary — Setelah Semua Test</h3>
+  <div class="coverage-viz">
+    <div class="cov-title">Branch Coverage Report</div>
+    <div class="cov-row">
+      <div class="cov-label">Statement Coverage</div>
+      <div class="cov-bar"><div class="cov-fill fill-high" data-target="100">100%</div></div>
+    </div>
+    <div class="cov-row">
+      <div class="cov-label">Branch Coverage</div>
+      <div class="cov-bar"><div class="cov-fill fill-high" data-target="100">100%</div></div>
+    </div>
+    <div class="cov-row">
+      <div class="cov-label">Total Test Cases</div>
+      <div class="cov-bar"><div class="cov-fill fill-high" data-target="85">15 test functions</div></div>
+    </div>
+  </div>
+
+  <h3>Pelajaran: Coverage Tinggi ≠ Bug-Free</h3>
+  <div class="callout callout-warn">
+    <div class="callout-icon">⚠️</div>
+    <div class="callout-body">
+      <strong>Eksperimen: Test Tanpa Assertion</strong>
+      <p>Coba hapus semua <code>assert</code> dari test Anda. Coverage tetap 100%! Ini membuktikan bahwa coverage mengukur <em>eksekusi</em>, bukan <em>kebenaran</em>. Selalu pastikan setiap test punya assertion yang bermakna.</p>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-filename">Contoh test tanpa assertion — SALAH!</span>
+    </div>
+    <div class="code-body"><pre><span class="cmt"># ❌ JANGAN LAKUKAN INI — coverage 100% tapi tidak mendeteksi bug!</span>
+<span class="kw">def</span> <span class="fn">test_tanpa_assertion</span>():
+    hitung_diskon(<span class="num">100000</span>, MemberLevel.GOLD, <span class="num">5</span>)  <span class="cmt"># tidak ada assert!</span>
+    <span class="cmt"># Test ini LULUS meskipun fungsi mengembalikan nilai yang salah</span>
+
+<span class="cmt"># ✅ Selalu sertakan assertion bermakna:</span>
+<span class="kw">def</span> <span class="fn">test_dengan_assertion</span>():
+    result = hitung_diskon(<span class="num">100000</span>, MemberLevel.GOLD, <span class="num">5</span>)
+    <span class="kw">assert</span> result == <span class="num">15.0</span>, <span class="str">f"Expected 15.0, got {result}"</span></pre></div>
+  </div>
+
+  <div class="task-card">
+    <div class="task-header">
+      <div class="task-icon">🎯</div>
+      <div><div class="task-title">Tugas Lab 05</div></div>
+    </div>
+    <div class="task-items">
+      <div class="task-item">
+        <div class="task-check" onclick="toggleCheck(this)"></div>
+        Generate laporan HTML dan buka di browser
+      </div>
+      <div class="task-item">
+        <div class="task-check" onclick="toggleCheck(this)"></div>
+        Screenshot laporan HTML sebagai bukti praktikum
+      </div>
+      <div class="task-item">
+        <div class="task-check" onclick="toggleCheck(this)"></div>
+        Coba hapus satu <code>assert</code>, jalankan ulang — coverage berubah?
+      </div>
+      <div class="task-item">
+        <div class="task-check" onclick="toggleCheck(this)"></div>
+        Tulis 1 paragraf: "Apa keterbatasan code coverage sebagai metrik kualitas?"
+      </div>
+    </div>
+  </div>
+
+  <div class="section-nav">
+    <button class="btn btn-secondary" onclick="goTo(4)">← Kembali</button>
+    <button class="btn btn-primary" onclick="goTo(6)">Lab B: Equivalence Partitioning →</button>
+  </div>
+</section>
+
+<!-- SECTION 6: EQUIVALENCE PARTITIONING -->
+<section class="section" id="sec-6">
+  <div class="section-header">
+    <div class="section-tag tag-blackbox">LAB B · 06</div>
+    <h2>Equivalence Partitioning</h2>
+    <p>Bagi domain input menjadi partisi, uji satu nilai representatif per partisi.</p>
+  </div>
+
+  <div class="callout callout-info">
+    <div class="callout-icon">🗂️</div>
+    <div class="callout-body">
+      <strong>Prinsip EP</strong>
+      <p>Semua nilai dalam satu partisi diasumsikan menghasilkan perilaku yang sama. Jika satu nilai di partisi itu lulus/gagal, semua nilai di partisi itu akan lulus/gagal. Cukup uji <strong>satu nilai representatif per partisi</strong>.</p>
+    </div>
+  </div>
+
+  <h3>EP untuk Parameter <code>kuantitas</code></h3>
+  <div class="partition-viz">
+    <div class="partition-cell pc-invalid">
+      <div class="pc-label">Partisi Invalid</div>
+      <div class="pc-range">qty ≤ 0</div>
+      <div class="pc-sample">Uji: qty = 0</div>
+    </div>
+    <div class="partition-cell pc-valid">
+      <div class="pc-label">Partisi Valid P1</div>
+      <div class="pc-range">1 ≤ qty ≤ 4</div>
+      <div class="pc-sample">Uji: qty = 2</div>
+    </div>
+    <div class="partition-cell pc-valid">
+      <div class="pc-label">Partisi Valid P2</div>
+      <div class="pc-range">5 ≤ qty ≤ 9</div>
+      <div class="pc-sample">Uji: qty = 7</div>
+    </div>
+    <div class="partition-cell pc-valid">
+      <div class="pc-label">Partisi Valid P3</div>
+      <div class="pc-range">qty ≥ 10</div>
+      <div class="pc-sample">Uji: qty = 12</div>
+    </div>
+  </div>
+
+  <h3>EP untuk Parameter <code>member_level</code></h3>
+  <div class="partition-viz">
+    <div class="partition-cell pc-invalid">
+      <div class="pc-label">Partisi Invalid</div>
+      <div class="pc-range">Level tidak dikenal</div>
+      <div class="pc-sample">Uji: "DIAMOND"</div>
+    </div>
+    <div class="partition-cell pc-valid">
+      <div class="pc-label">Partisi P1</div>
+      <div class="pc-range">REGULAR</div>
+      <div class="pc-sample">Uji: "REGULAR"</div>
+    </div>
+    <div class="partition-cell pc-valid">
+      <div class="pc-label">Partisi P2</div>
+      <div class="pc-range">SILVER</div>
+      <div class="pc-sample">Uji: "SILVER"</div>
+    </div>
+    <div class="partition-cell pc-valid">
+      <div class="pc-label">Partisi P3</div>
+      <div class="pc-range">GOLD</div>
+      <div class="pc-sample">Uji: "GOLD"</div>
+    </div>
+    <div class="partition-cell pc-valid">
+      <div class="pc-label">Partisi P4</div>
+      <div class="pc-range">PLATINUM</div>
+      <div class="pc-sample">Uji: "PLATINUM"</div>
+    </div>
+  </div>
+
+  <h3>Implementasi EP Test</h3>
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-filename">tests/test_blackbox.py — Equivalence Partitioning</span>
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+    </div>
+    <div class="code-body"><pre><span class="kw">import</span> pytest
+<span class="kw">from</span> toko.diskon <span class="kw">import</span> hitung_diskon, validasi_voucher, MemberLevel
+
+<span class="cmt"># ═══════════════════════════════════════════════════════
+# LAB B: BLACK BOX TESTING — Equivalence Partitioning
+# Sumber: SPESIFIKASI FUNGSI (bukan kode!)
+# ═══════════════════════════════════════════════════════</span>
+
+
+<span class="kw">class</span> <span class="fn">TestEquivalencePartitioning</span>:
+    <span class="str">"""
+    EP Test: satu nilai representatif per partisi.
+    Test ini didesain dari SPESIFIKASI, bukan dari membaca kode.
+    """</span>
+
+    <span class="cmt"># --- Partisi Invalid: harga ---</span>
+    <span class="kw">def</span> <span class="fn">test_EP_harga_nol_invalid</span>(self):
+        <span class="str">"""EP-01: harga = 0 → partisi invalid harga"""</span>
+        <span class="kw">with</span> pytest.raises(ValueError):
+            hitung_diskon(<span class="num">0</span>, MemberLevel.REGULAR, <span class="num">1</span>)
+
+    <span class="kw">def</span> <span class="fn">test_EP_harga_negatif_invalid</span>(self):
+        <span class="str">"""EP-02: harga = -500 → partisi invalid harga negatif"""</span>
+        <span class="kw">with</span> pytest.raises(ValueError):
+            hitung_diskon(<span class="num">-500</span>, MemberLevel.REGULAR, <span class="num">1</span>)
+
+    <span class="cmt"># --- Partisi Invalid: kuantitas ---</span>
+    <span class="kw">def</span> <span class="fn">test_EP_qty_nol_invalid</span>(self):
+        <span class="str">"""EP-03: qty = 0 → partisi invalid kuantitas"""</span>
+        <span class="kw">with</span> pytest.raises(ValueError):
+            hitung_diskon(<span class="num">100000</span>, MemberLevel.REGULAR, <span class="num">0</span>)
+
+    <span class="cmt"># --- Partisi Invalid: member level ---</span>
+    <span class="kw">def</span> <span class="fn">test_EP_level_tidak_valid</span>(self):
+        <span class="str">"""EP-04: level = 'DIAMOND' → partisi invalid level"""</span>
+        <span class="kw">with</span> pytest.raises(ValueError):
+            hitung_diskon(<span class="num">100000</span>, <span class="str">"DIAMOND"</span>, <span class="num">1</span>)
+
+    <span class="cmt"># --- Partisi Valid: member level ---</span>
+    <span class="kw">def</span> <span class="fn">test_EP_REGULAR_satu_item</span>(self):
+        <span class="str">"""EP-05: REGULAR, qty=2 (rep P1 kuantitas) → 0% diskon"""</span>
+        <span class="kw">assert</span> hitung_diskon(<span class="num">100000</span>, MemberLevel.REGULAR, <span class="num">2</span>) == <span class="num">0.0</span>
+
+    <span class="kw">def</span> <span class="fn">test_EP_SILVER_qty_rendah</span>(self):
+        <span class="str">"""EP-06: SILVER, qty=2 (rep P1 kuantitas) → 5% diskon"""</span>
+        <span class="kw">assert</span> hitung_diskon(<span class="num">100000</span>, MemberLevel.SILVER, <span class="num">2</span>) == <span class="num">5.0</span>
+
+    <span class="kw">def</span> <span class="fn">test_EP_SILVER_qty_sedang</span>(self):
+        <span class="str">"""EP-07: SILVER, qty=7 (rep P2 kuantitas, 5-9) → 10% diskon"""</span>
+        <span class="kw">assert</span> hitung_diskon(<span class="num">100000</span>, MemberLevel.SILVER, <span class="num">7</span>) == <span class="num">10.0</span>
+
+    <span class="kw">def</span> <span class="fn">test_EP_GOLD_qty_rendah</span>(self):
+        <span class="str">"""EP-08: GOLD, qty=2 → 10% diskon"""</span>
+        <span class="kw">assert</span> hitung_diskon(<span class="num">100000</span>, MemberLevel.GOLD, <span class="num">2</span>) == <span class="num">10.0</span>
+
+    <span class="kw">def</span> <span class="fn">test_EP_GOLD_qty_sedang</span>(self):
+        <span class="str">"""EP-09: GOLD, qty=7 → 15% diskon"""</span>
+        <span class="kw">assert</span> hitung_diskon(<span class="num">100000</span>, MemberLevel.GOLD, <span class="num">7</span>) == <span class="num">15.0</span>
+
+    <span class="kw">def</span> <span class="fn">test_EP_PLATINUM_qty_rendah</span>(self):
+        <span class="str">"""EP-10: PLATINUM, qty=2 (rep P1, qty 1-9) → 20% diskon"""</span>
+        <span class="kw">assert</span> hitung_diskon(<span class="num">100000</span>, MemberLevel.PLATINUM, <span class="num">2</span>) == <span class="num">20.0</span>
+
+    <span class="kw">def</span> <span class="fn">test_EP_PLATINUM_qty_tinggi</span>(self):
+        <span class="str">"""EP-11: PLATINUM, qty=12 (rep P3, qty >= 10) → 25% diskon"""</span>
+        <span class="kw">assert</span> hitung_diskon(<span class="num">100000</span>, MemberLevel.PLATINUM, <span class="num">12</span>) == <span class="num">25.0</span>
+
+    <span class="cmt"># --- EP untuk validasi_voucher ---</span>
+    <span class="kw">def</span> <span class="fn">test_EP_voucher_tidak_ada</span>(self):
+        <span class="str">"""EP-12: kode voucher tidak dikenal → invalid"""</span>
+        result = validasi_voucher(<span class="str">"ASAL"</span>, <span class="num">100000</span>)
+        <span class="kw">assert</span> result[<span class="str">"valid"</span>] == <span class="kw">False</span>
+
+    <span class="kw">def</span> <span class="fn">test_EP_voucher_belanja_kurang</span>(self):
+        <span class="str">"""EP-13: kode valid, belanja kurang → invalid"""</span>
+        result = validasi_voucher(<span class="str">"HEMAT25"</span>, <span class="num">50000</span>)  <span class="cmt"># min 100.000</span>
+        <span class="kw">assert</span> result[<span class="str">"valid"</span>] == <span class="kw">False</span>
+
+    <span class="kw">def</span> <span class="fn">test_EP_voucher_berhasil</span>(self):
+        <span class="str">"""EP-14: kode valid, belanja cukup → valid, diskon benar"""</span>
+        result = validasi_voucher(<span class="str">"HEMAT25"</span>, <span class="num">150000</span>)
+        <span class="kw">assert</span> result[<span class="str">"valid"</span>] == <span class="kw">True</span>
+        <span class="kw">assert</span> result[<span class="str">"nilai_diskon"</span>] == <span class="num">25000</span></pre></div>
+  </div>
+
+  <div class="task-card">
+    <div class="task-header">
+      <div class="task-icon">🎯</div>
+      <div><div class="task-title">Tugas Lab 06</div></div>
+    </div>
+    <div class="task-items">
+      <div class="task-item">
+        <div class="task-check" onclick="toggleCheck(this)"></div>
+        Salin kode ke <code>tests/test_blackbox.py</code> dan jalankan
+      </div>
+      <div class="task-item">
+        <div class="task-check" onclick="toggleCheck(this)"></div>
+        Buat tabel EP untuk parameter <code>harga</code> (minimal 2 partisi: valid dan invalid)
+      </div>
+      <div class="task-item">
+        <div class="task-check" onclick="toggleCheck(this)"></div>
+        Tambahkan minimal 2 test case EP untuk parameter <code>harga</code> buatan sendiri
+      </div>
+    </div>
+  </div>
+
+  <div class="section-nav">
+    <button class="btn btn-secondary" onclick="goTo(5)">← Kembali</button>
+    <button class="btn btn-primary" onclick="goTo(7)">Boundary Value Analysis →</button>
+  </div>
+</section>
+
+<!-- SECTION 7: BVA -->
+<section class="section" id="sec-7">
+  <div class="section-header">
+    <div class="section-tag tag-blackbox">LAB B · 07</div>
+    <h2>Boundary Value Analysis</h2>
+    <p>Uji nilai tepat di batas partisi — bug paling sering bersembunyi di sini.</p>
+  </div>
+
+  <div class="callout callout-info">
+    <div class="callout-icon">📐</div>
+    <div class="callout-body">
+      <strong>Prinsip BVA</strong>
+      <p>Uji <strong>6 titik</strong> untuk setiap range [min, max]: satu di bawah min, tepat min, satu di atas min, satu di bawah max, tepat max, dan satu di atas max. Bug sering terjadi karena off-by-one error (≥ vs &gt;, &lt; vs ≤).</p>
+    </div>
+  </div>
+
+  <h3>BVA untuk Threshold Kuantitas SILVER (qty = 5)</h3>
+
+  <div style="padding: 24px 0 8px; overflow-x: auto;">
+    <div style="display:flex;align-items:flex-end;gap:0;min-width:500px;padding:0 20px;">
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;">
+        <div style="width:12px;height:12px;border-radius:50%;background:rgba(248,81,73,0.3);border:2px solid #f85149;margin-bottom:8px;"></div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:#f85149;">3</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#6e7681;margin-top:2px;">mid invalid</div>
+      </div>
+      <div style="flex:2;height:2px;background:#30363d;"></div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;">
+        <div style="width:12px;height:12px;border-radius:50%;background:rgba(227,179,65,0.3);border:2px solid #e3b341;margin-bottom:8px;"></div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:#e3b341;">4</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#6e7681;margin-top:2px;">max-1</div>
+      </div>
+      <div style="flex:1;height:2px;background:#30363d;"></div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;">
+        <div style="width:14px;height:14px;border-radius:50%;background:rgba(227,179,65,0.5);border:2px solid #e3b341;margin-bottom:7px;"></div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;color:#e3b341;">5</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#6e7681;margin-top:2px;">THRESHOLD</div>
+      </div>
+      <div style="flex:1;height:2px;background:#30363d;"></div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;">
+        <div style="width:12px;height:12px;border-radius:50%;background:rgba(63,185,80,0.3);border:2px solid #3fb950;margin-bottom:8px;"></div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:#3fb950;">6</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#6e7681;margin-top:2px;">min+1</div>
+      </div>
+      <div style="flex:2;height:2px;background:#30363d;"></div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;">
+        <div style="width:12px;height:12px;border-radius:50%;background:rgba(63,185,80,0.3);border:2px solid #3fb950;margin-bottom:8px;"></div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:#3fb950;">8</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#6e7681;margin-top:2px;">mid valid</div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;padding:8px 20px 0;margin-top:4px;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#f85149;">← Diskon 5% saja</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#3fb950;">Diskon 10% →</div>
+    </div>
+  </div>
+
+  <h3>Implementasi BVA Test</h3>
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-filename">tests/test_blackbox.py — Boundary Value Analysis</span>
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+    </div>
+    <div class="code-body"><pre><span class="kw">class</span> <span class="fn">TestBoundaryValueAnalysis</span>:
+    <span class="str">"""
+    BVA Test: nilai di batas dan sekitar batas partisi.
+    Fokus pada threshold kuantitas yang menentukan bonus diskon.
+    """</span>
+
+    <span class="cmt"># --- BVA: Threshold qty=5 (SILVER & GOLD) ---</span>
+    <span class="dec">@pytest.mark.parametrize</span>(<span class="str">"qty,expected_silver,expected_gold"</span>, [
+        (<span class="num">1</span>, <span class="num">5.0</span>,  <span class="num">10.0</span>),  <span class="cmt"># BVA-01: min valid qty (boundary bawah)</span>
+        (<span class="num">4</span>, <span class="num">5.0</span>,  <span class="num">10.0</span>),  <span class="cmt"># BVA-02: tepat di bawah threshold (max-1)</span>
+        (<span class="num">5</span>, <span class="num">10.0</span>, <span class="num">15.0</span>),  <span class="cmt"># BVA-03: tepat di threshold (boundary kritis!)</span>
+        (<span class="num">6</span>, <span class="num">10.0</span>, <span class="num">15.0</span>),  <span class="cmt"># BVA-04: satu di atas threshold (min+1)</span>
+    ])
+    <span class="kw">def</span> <span class="fn">test_BVA_threshold_qty5</span>(self, qty, expected_silver, expected_gold):
+        <span class="kw">assert</span> hitung_diskon(<span class="num">100000</span>, MemberLevel.SILVER, qty) == expected_silver
+        <span class="kw">assert</span> hitung_diskon(<span class="num">100000</span>, MemberLevel.GOLD,   qty) == expected_gold
+
+    <span class="cmt"># --- BVA: Threshold qty=10 (PLATINUM) ---</span>
+    <span class="dec">@pytest.mark.parametrize</span>(<span class="str">"qty,expected"</span>, [
+        (<span class="num">1</span>,  <span class="num">20.0</span>),  <span class="cmt"># BVA-05: min valid</span>
+        (<span class="num">9</span>,  <span class="num">20.0</span>),  <span class="cmt"># BVA-06: tepat di bawah threshold (max-1)</span>
+        (<span class="num">10</span>, <span class="num">25.0</span>),  <span class="cmt"># BVA-07: tepat di threshold (boundary kritis!)</span>
+        (<span class="num">11</span>, <span class="num">25.0</span>),  <span class="cmt"># BVA-08: satu di atas threshold (min+1)</span>
+    ])
+    <span class="kw">def</span> <span class="fn">test_BVA_threshold_qty10_platinum</span>(self, qty, expected):
+        <span class="kw">assert</span> hitung_diskon(<span class="num">100000</span>, MemberLevel.PLATINUM, qty) == expected
+
+    <span class="cmt"># --- BVA: Batas invalid kuantitas ---</span>
+    <span class="kw">def</span> <span class="fn">test_BVA_qty_nol_invalid</span>(self):
+        <span class="str">"""BVA-09: qty=0, tepat di batas bawah invalid"""</span>
+        <span class="kw">with</span> pytest.raises(ValueError):
+            hitung_diskon(<span class="num">100000</span>, MemberLevel.REGULAR, <span class="num">0</span>)
+
+    <span class="kw">def</span> <span class="fn">test_BVA_qty_satu_valid</span>(self):
+        <span class="str">"""BVA-10: qty=1, tepat di batas bawah valid"""</span>
+        result = hitung_diskon(<span class="num">100000</span>, MemberLevel.REGULAR, <span class="num">1</span>)
+        <span class="kw">assert</span> result == <span class="num">0.0</span>
+
+    <span class="cmt"># --- BVA: Threshold min_belanja voucher HEMAT10 (50.000) ---</span>
+    <span class="dec">@pytest.mark.parametrize</span>(<span class="str">"belanja,expected_valid"</span>, [
+        (<span class="num">49999</span>, <span class="kw">False</span>),   <span class="cmt"># BVA-11: tepat di bawah minimum (min-1)</span>
+        (<span class="num">50000</span>, <span class="kw">True</span>),    <span class="cmt"># BVA-12: tepat di minimum (boundary!)</span>
+        (<span class="num">50001</span>, <span class="kw">True</span>),    <span class="cmt"># BVA-13: satu di atas minimum (min+1)</span>
+    ])
+    <span class="kw">def</span> <span class="fn">test_BVA_voucher_hemat10_boundary</span>(self, belanja, expected_valid):
+        result = validasi_voucher(<span class="str">"HEMAT10"</span>, belanja)
+        <span class="kw">assert</span> result[<span class="str">"valid"</span>] == expected_valid</pre></div>
+  </div>
+
+  <div class="callout callout-warn">
+    <div class="callout-icon">🐛</div>
+    <div class="callout-body">
+      <strong>Menemukan Bug dengan BVA</strong>
+      <p>Coba tambahkan test: <code>hitung_diskon(100000, MemberLevel.GOLD, 5)</code> expected = <code>15.0</code>. Seharusnya lulus. Sekarang coba: apakah spesifikasi bilang GOLD + qty 5 = 10+5 = 15%? Pastikan semua threshold benar di kode vs spesifikasi!</p>
+    </div>
+  </div>
+
+  <div class="task-card">
+    <div class="task-header">
+      <div class="task-icon">🎯</div>
+      <div><div class="task-title">Tugas Lab 07</div></div>
+    </div>
+    <div class="task-items">
+      <div class="task-item">
+        <div class="task-check" onclick="toggleCheck(this)"></div>
+        Jalankan semua BVA test dan catat hasilnya
+      </div>
+      <div class="task-item">
+        <div class="task-check" onclick="toggleCheck(this)"></div>
+        Buat BVA test untuk threshold voucher HEMAT25 (min_belanja 100.000) dan GRATIS50 (200.000)
+      </div>
+      <div class="task-item">
+        <div class="task-check" onclick="toggleCheck(this)"></div>
+        Jelaskan: mengapa nilai tepat di threshold lebih penting dari nilai di tengah partisi?
+      </div>
+    </div>
+  </div>
+
+  <div class="section-nav">
+    <button class="btn btn-secondary" onclick="goTo(6)">← Kembali</button>
+    <button class="btn btn-primary" onclick="goTo(8)">Decision Table Testing →</button>
+  </div>
+</section>
+
+<!-- SECTION 8: DECISION TABLE -->
+<section class="section" id="sec-8">
+  <div class="section-header">
+    <div class="section-tag tag-blackbox">LAB B · 08</div>
+    <h2>Decision Table Testing</h2>
+    <p>Petakan semua kombinasi kondisi dan tindakan untuk business rules kompleks.</p>
+  </div>
+
+  <div class="callout callout-info">
+    <div class="callout-icon">📋</div>
+    <div class="callout-body">
+      <strong>Kapan Gunakan Decision Table?</strong>
+      <p>Ketika ada multiple kondisi boolean yang dikombinasikan menghasilkan output berbeda-beda. Sempurna untuk sistem diskon kita yang memiliki kombinasi level × kuantitas.</p>
+    </div>
+  </div>
+
+  <h3>Decision Table: <code>hitung_diskon()</code></h3>
+
+  <div style="overflow-x:auto;margin:16px 0;">
+    <table class="data-table dtable" style="min-width:700px;">
+      <thead>
+        <tr>
+          <th class="dtable-corner" style="min-width:180px;">Kondisi / Aksi</th>
+          <th style="text-align:center;">R01</th>
+          <th style="text-align:center;">R02</th>
+          <th style="text-align:center;">R03</th>
+          <th style="text-align:center;">R04</th>
+          <th style="text-align:center;">R05</th>
+          <th style="text-align:center;">R06</th>
+          <th style="text-align:center;">R07</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td colspan="8" class="dtable-section" style="padding:6px 12px;">CONDITIONS</td>
+        </tr>
+        <tr>
+          <td><strong>Level = REGULAR</strong></td>
+          <td class="td-check">T</td>
+          <td class="td-cross">F</td>
+          <td class="td-cross">F</td>
+          <td class="td-cross">F</td>
+          <td class="td-cross">F</td>
+          <td class="td-cross">F</td>
+          <td class="td-cross">F</td>
+        </tr>
+        <tr>
+          <td><strong>Level = SILVER</strong></td>
+          <td class="td-cross">F</td>
+          <td class="td-check">T</td>
+          <td class="td-check">T</td>
+          <td class="td-cross">F</td>
+          <td class="td-cross">F</td>
+          <td class="td-cross">F</td>
+          <td class="td-cross">F</td>
+        </tr>
+        <tr>
+          <td><strong>Level = GOLD</strong></td>
+          <td class="td-cross">F</td>
+          <td class="td-cross">F</td>
+          <td class="td-cross">F</td>
+          <td class="td-check">T</td>
+          <td class="td-check">T</td>
+          <td class="td-cross">F</td>
+          <td class="td-cross">F</td>
+        </tr>
+        <tr>
+          <td><strong>Level = PLATINUM</strong></td>
+          <td class="td-cross">F</td>
+          <td class="td-cross">F</td>
+          <td class="td-cross">F</td>
+          <td class="td-cross">F</td>
+          <td class="td-cross">F</td>
+          <td class="td-check">T</td>
+          <td class="td-check">T</td>
+        </tr>
+        <tr>
+          <td><strong>Kuantitas ≥ threshold</strong></td>
+          <td style="color:#6e7681;text-align:center;">—</td>
+          <td class="td-cross">F</td>
+          <td class="td-check">T</td>
+          <td class="td-cross">F</td>
+          <td class="td-check">T</td>
+          <td class="td-cross">F</td>
+          <td class="td-check">T</td>
+        </tr>
+        <tr>
+          <td colspan="8" class="dtable-section" style="padding:6px 12px;">ACTIONS (expected output)</td>
+        </tr>
+        <tr>
+          <td><strong>Diskon (%)</strong></td>
+          <td class="td-key" style="text-align:center;">0</td>
+          <td class="td-key" style="text-align:center;">5</td>
+          <td class="td-key" style="text-align:center;">10</td>
+          <td class="td-key" style="text-align:center;">10</td>
+          <td class="td-key" style="text-align:center;">15</td>
+          <td class="td-key" style="text-align:center;">20</td>
+          <td class="td-key td-pass" style="text-align:center;">25</td>
+        </tr>
+        <tr>
+          <td><strong>Test Case (qty)</strong></td>
+          <td style="text-align:center;font-family:monospace;font-size:12px;">1</td>
+          <td style="text-align:center;font-family:monospace;font-size:12px;">2</td>
+          <td style="text-align:center;font-family:monospace;font-size:12px;">7</td>
+          <td style="text-align:center;font-family:monospace;font-size:12px;">2</td>
+          <td style="text-align:center;font-family:monospace;font-size:12px;">7</td>
+          <td style="text-align:center;font-family:monospace;font-size:12px;">2</td>
+          <td style="text-align:center;font-family:monospace;font-size:12px;">12</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Implementasi Decision Table Test</h3>
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-filename">tests/test_blackbox.py — Decision Table Testing</span>
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+    </div>
+    <div class="code-body"><pre><span class="kw">class</span> <span class="fn">TestDecisionTable</span>:
+    <span class="str">"""
+    Decision Table Test: satu test per rule/kolom di tabel keputusan.
+    Setiap kombinasi kondisi harus punya test case terpisah.
+    """</span>
+
+    <span class="dec">@pytest.mark.parametrize</span>(<span class="str">"rule,level,qty,expected_diskon"</span>, [
+        <span class="cmt"># Rule ID  Level              qty  Expected</span>
+        (<span class="str">"R01"</span>, MemberLevel.REGULAR,  <span class="num">1</span>,  <span class="num">0.0</span>),   <span class="cmt"># REGULAR, qty apapun</span>
+        (<span class="str">"R02"</span>, MemberLevel.SILVER,   <span class="num">2</span>,  <span class="num">5.0</span>),   <span class="cmt"># SILVER, qty < 5</span>
+        (<span class="str">"R03"</span>, MemberLevel.SILVER,   <span class="num">7</span>, <span class="num">10.0</span>),   <span class="cmt"># SILVER, qty >= 5</span>
+        (<span class="str">"R04"</span>, MemberLevel.GOLD,     <span class="num">2</span>, <span class="num">10.0</span>),   <span class="cmt"># GOLD, qty < 5</span>
+        (<span class="str">"R05"</span>, MemberLevel.GOLD,     <span class="num">7</span>, <span class="num">15.0</span>),   <span class="cmt"># GOLD, qty >= 5</span>
+        (<span class="str">"R06"</span>, MemberLevel.PLATINUM, <span class="num">2</span>, <span class="num">20.0</span>),   <span class="cmt"># PLATINUM, qty < 10</span>
+        (<span class="str">"R07"</span>, MemberLevel.PLATINUM, <span class="num">12</span>, <span class="num">25.0</span>),  <span class="cmt"># PLATINUM, qty >= 10</span>
+    ])
+    <span class="kw">def</span> <span class="fn">test_DT_hitung_diskon</span>(self, rule, level, qty, expected_diskon):
+        <span class="str">f"""Decision Table Rule {rule}: level={level}, qty={qty}"""</span>
+        result = hitung_diskon(<span class="num">100000</span>, level, qty)
+        <span class="kw">assert</span> result == expected_diskon, (
+            <span class="str">f"[{rule}] Expected {expected_diskon}%, got {result}%"</span>
+        )
+
+    <span class="cmt"># Decision Table untuk validasi_voucher</span>
+    <span class="dec">@pytest.mark.parametrize</span>(<span class="str">"rule,kode,belanja,valid,nilai_diskon"</span>, [
+        (<span class="str">"V01"</span>, <span class="str">"TIDAKADA"</span>, <span class="num">100000</span>, <span class="kw">False</span>, <span class="num">0</span>),      <span class="cmt"># kode invalid</span>
+        (<span class="str">"V02"</span>, <span class="str">"HEMAT10"</span>,  <span class="num">40000</span>,  <span class="kw">False</span>, <span class="num">0</span>),      <span class="cmt"># kode valid, belanja kurang</span>
+        (<span class="str">"V03"</span>, <span class="str">"HEMAT10"</span>,  <span class="num">50000</span>,  <span class="kw">True</span>,  <span class="num">10000</span>),  <span class="cmt"># HEMAT10 valid</span>
+        (<span class="str">"V04"</span>, <span class="str">"HEMAT25"</span>,  <span class="num">80000</span>,  <span class="kw">False</span>, <span class="num">0</span>),      <span class="cmt"># HEMAT25, belanja kurang</span>
+        (<span class="str">"V05"</span>, <span class="str">"HEMAT25"</span>,  <span class="num">100000</span>, <span class="kw">True</span>,  <span class="num">25000</span>),  <span class="cmt"># HEMAT25 valid</span>
+        (<span class="str">"V06"</span>, <span class="str">"GRATIS50"</span>, <span class="num">150000</span>, <span class="kw">False</span>, <span class="num">0</span>),      <span class="cmt"># GRATIS50, belanja kurang</span>
+        (<span class="str">"V07"</span>, <span class="str">"GRATIS50"</span>, <span class="num">200000</span>, <span class="kw">True</span>,  <span class="num">50000</span>),  <span class="cmt"># GRATIS50 valid</span>
+    ])
+    <span class="kw">def</span> <span class="fn">test_DT_validasi_voucher</span>(self, rule, kode, belanja, valid, nilai_diskon):
+        result = validasi_voucher(kode, belanja)
+        <span class="kw">assert</span> result[<span class="str">"valid"</span>] == valid, <span class="str">f"[{rule}] valid mismatch"</span>
+        <span class="kw">assert</span> result[<span class="str">"nilai_diskon"</span>] == nilai_diskon, <span class="str">f"[{rule}] diskon mismatch"</span></pre></div>
+  </div>
+
+  <div class="terminal">
+    <div class="terminal-header">
+      <div class="term-dot td1"></div><div class="term-dot td2"></div><div class="term-dot td3"></div>
+      <span class="terminal-label">Hasil semua black box test</span>
+    </div>
+    <div class="terminal-body">
+      <div><span class="t-prompt">$ </span><span class="t-cmd">pytest tests/test_blackbox.py -v</span></div>
+      <div>&nbsp;</div>
+      <div><span class="t-success">PASSED test_EP_harga_nol_invalid</span></div>
+      <div><span class="t-success">PASSED test_EP_SILVER_qty_sedang</span></div>
+      <div><span class="t-success">PASSED test_BVA_threshold_qty5[5-10.0-15.0]</span></div>
+      <div><span class="t-success">PASSED test_BVA_voucher_hemat10_boundary[50000-True]</span></div>
+      <div><span class="t-success">PASSED test_DT_hitung_diskon[R01-REGULAR-1-0.0]</span></div>
+      <div><span class="t-success">PASSED test_DT_validasi_voucher[V07-GRATIS50-200000-True-50000]</span></div>
+      <div>&nbsp;</div>
+      <div><span class="t-info">========================= 35 passed in 0.48s =========================</span></div>
+    </div>
+  </div>
+
+  <div class="task-card">
+    <div class="task-header">
+      <div class="task-icon">🎯</div>
+      <div><div class="task-title">Tugas Lab 08</div></div>
+    </div>
+    <div class="task-items">
+      <div class="task-item">
+        <div class="task-check" onclick="toggleCheck(this)"></div>
+        Jalankan semua decision table test
+      </div>
+      <div class="task-item">
+        <div class="task-check" onclick="toggleCheck(this)"></div>
+        Buat decision table (dalam format tabel) untuk kondisi error: harga invalid × qty invalid × level invalid
+      </div>
+      <div class="task-item">
+        <div class="task-check" onclick="toggleCheck(this)"></div>
+        Tambahkan test untuk kombinasi input error tersebut
+      </div>
+    </div>
+  </div>
+
+  <div class="section-nav">
+    <button class="btn btn-secondary" onclick="goTo(7)">← Kembali</button>
+    <button class="btn btn-primary" onclick="goTo(9)">Evaluasi & Laporan →</button>
+  </div>
+</section>
+
+<!-- SECTION 9: EVALUASI -->
+<section class="section" id="sec-9">
+  <div class="section-header">
+    <div class="section-tag tag-setup">LAB 09</div>
+    <h2>Evaluasi &amp; Laporan Akhir</h2>
+    <p>Rangkum seluruh hasil praktikum dan jawab pertanyaan refleksi.</p>
+  </div>
+
+  <h3>Ringkasan Teknik yang Dipelajari</h3>
+  <div class="concept-grid">
+    <div class="concept-card">
+      <div class="cc-icon">📏</div>
+      <div class="cc-title">Statement Coverage</div>
+      <div class="cc-desc">Ukur % baris kode yang dieksekusi. Baseline minimum — mudah dicapai tapi paling lemah.</div>
+      <div class="cc-example">pytest --cov=toko --cov-report=term-missing</div>
+    </div>
+    <div class="concept-card">
+      <div class="cc-icon">🌿</div>
+      <div class="cc-title">Branch Coverage</div>
+      <div class="cc-desc">Uji kedua outcome (T/F) setiap decision point. Lebih kuat, mendeteksi off-by-one pada kondisi.</div>
+      <div class="cc-example">pytest --cov=toko --cov-branch</div>
+    </div>
+    <div class="concept-card">
+      <div class="cc-icon">🗂️</div>
+      <div class="cc-title">Equivalence Partitioning</div>
+      <div class="cc-desc">Satu test per partisi input. Efisien — mengurangi test case tanpa kehilangan coverage fungsional.</div>
+      <div class="cc-example">Valid + Invalid partitions per parameter</div>
+    </div>
+    <div class="concept-card">
+      <div class="cc-icon">📐</div>
+      <div class="cc-title">Boundary Value Analysis</div>
+      <div class="cc-desc">Uji nilai di dan sekitar batas partisi. Bug paling sering di boundary — off-by-one error.</div>
+      <div class="cc-example">min-1, min, min+1, max-1, max, max+1</div>
+    </div>
+    <div class="concept-card">
+      <div class="cc-icon">📋</div>
+      <div class="cc-title">Decision Table</div>
+      <div class="cc-desc">Petakan semua kombinasi kondisi → aksi. Ideal untuk business rules dengan multiple kondisi.</div>
+      <div class="cc-example">N conditions → maksimal 2^N rules</div>
+    </div>
+    <div class="concept-card">
+      <div class="cc-icon">🔬</div>
+      <div class="cc-title">coverage.py + HTML</div>
+      <div class="cc-desc">Laporan visual interaktif dengan anotasi baris dan branch coverage per file.</div>
+      <div class="cc-example">--cov-report=html → htmlcov/index.html</div>
+    </div>
+  </div>
+
+  <h3>Checklist Laporan Akhir</h3>
+  <div class="task-card">
+    <div class="task-header">
+      <div class="task-icon">📝</div>
+      <div><div class="task-title">Buat laporan praktikum</div></div>
+    </div>
+    <div class="task-items">
+      <div class="task-item">
+        <div class="task-check" onclick="toggleCheck(this)"></div>
+        Screenshot laporan HTML coverage (sebelum dan sesudah penambahan test)
+      </div>
+      <div class="task-item">
+        <div class="task-check" onclick="toggleCheck(this)"></div>
+        Tabel EP lengkap untuk semua parameter input kedua fungsi
+      </div>
+      <div class="task-item">
+        <div class="task-check" onclick="toggleCheck(this)"></div>
+        Diagram BVA untuk threshold qty=5, qty=10, dan min_belanja voucher
+      </div>
+      <div class="task-item">
+        <div class="task-check" onclick="toggleCheck(this)"></div>
+        Decision table untuk <code>hitung_diskon()</code> dan <code>validasi_voucher()</code>
+      </div>
+      <div class="task-item">
+        <div class="task-check" onclick="toggleCheck(this)"></div>
+        File <code>test_coverage.py</code> dan <code>test_blackbox.py</code> yang berjalan 100% passed
+      </div>
+    </div>
+  </div>
+
+  <h3>Pertanyaan Refleksi</h3>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <strong>Coverage vs Kualitas</strong>
+        <p>Apakah 100% branch coverage menjamin tidak ada bug? Berikan contoh nyata dari praktikum ini di mana coverage tinggi tidak cukup mendeteksi masalah.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <strong>EP vs BVA</strong>
+        <p>Jika Anda hanya bisa memilih satu teknik untuk menguji fungsi dengan range input numerik, mana yang Anda pilih dan mengapa?</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <strong>White Box vs Black Box</strong>
+        <p>Test Coverage adalah white box technique (perlu melihat kode), sedangkan EP/BVA/DT adalah black box. Kapan Anda akan memprioritaskan masing-masing?</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <strong>Real World</strong>
+        <p>Pada proyek nyata, jika Anda punya waktu terbatas untuk testing, teknik mana yang memberikan ROI (return on investment) tertinggi? Justifikasi jawaban Anda.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Command Reference</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="code-filename">Quick Reference Commands</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+    <div class="code-body"><pre><span class="cmt"># Jalankan semua test</span>
+pytest -v
+
+<span class="cmt"># Statement coverage saja</span>
+pytest --cov=toko --cov-report=term-missing
+
+<span class="cmt"># Branch coverage + laporan HTML</span>
+pytest --cov=toko --cov-branch --cov-report=html --cov-report=term-missing
+
+<span class="cmt"># Jalankan hanya black box test</span>
+pytest tests/test_blackbox.py -v
+
+<span class="cmt"># Jalankan hanya satu class test</span>
+pytest tests/test_blackbox.py::TestBoundaryValueAnalysis -v
+
+<span class="cmt"># Tampilkan 10 test paling lambat</span>
+pytest --durations=10
+
+<span class="cmt"># Generate badge coverage (jika pakai coverage-badge)</span>
+coverage-badge -o coverage.svg</pre></div>
+  </div>
+
+  <div class="callout callout-tip">
+    <div class="callout-icon">🏆</div>
+    <div class="callout-body">
+      <strong>Selamat!</strong>
+      <p>Anda telah menyelesaikan seluruh praktikum. Anda kini memahami perbedaan antara white box (coverage-based) dan black box testing, serta kapan menggunakan masing-masing teknik secara efektif.</p>
+    </div>
+  </div>
+
+  <div class="section-nav">
+    <button class="btn btn-secondary" onclick="goTo(8)">← Kembali</button>
+    <button class="btn btn-primary" onclick="goTo(0)">↑ Ke Awal</button>
+  </div>
+</section>
+
+</main>
+</div>
+
+<script>
+let currentSection = 0;
+const totalSections = 10;
+const visited = new Set([0]);
+
+function goTo(idx) {
+  document.getElementById('sec-' + currentSection).classList.remove('active');
+  document.querySelectorAll('.nav-item')[currentSection].classList.remove('active');
+
+  currentSection = idx;
+  visited.add(idx);
+
+  document.getElementById('sec-' + idx).classList.add('active');
+  const navItems = document.querySelectorAll('.nav-item');
+  navItems[idx].classList.add('active');
+  navItems[idx].classList.add('done');
+
+  document.getElementById('prog-text').textContent = visited.size + ' / ' + totalSections;
+  document.getElementById('prog-fill').style.width = (visited.size / totalSections * 100).toFixed(0) + '%';
+
+  document.querySelector('.main').scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // Animate coverage bars
+  setTimeout(() => {
+    document.querySelectorAll('#sec-' + idx + ' .cov-fill').forEach(el => {
+      const target = el.dataset.target;
+      if (target) el.style.width = target + '%';
+    });
+  }, 100);
+}
+
+function toggleCheck(el) {
+  el.classList.toggle('checked');
+  if (el.classList.contains('checked')) el.textContent = '✓';
+  else el.textContent = '';
+}
+
+function copyCode(btn) {
+  const block = btn.closest('.code-block').querySelector('.code-body pre');
+  const text = block.innerText || block.textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// Animate bars on first load
+setTimeout(() => {
+  document.querySelectorAll('#sec-0 .cov-fill').forEach(el => {
+    const target = el.dataset.target;
+    if (target) el.style.width = target + '%';
+  });
+}, 300);
+</script>
+
+</body>
+</html>

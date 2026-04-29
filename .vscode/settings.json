@@ -1,0 +1,12 @@
+{
+  "python.testing.pytestEnabled": true,
+  "python.testing.unittestEnabled": false,
+  "python.testing.pytestArgs": ["tests"],
+  "python.defaultInterpreterPath": "./.venv/Scripts/python",
+  "coverage-gutters.coverageFileNames": ["lcov.info", "coverage.lcov"],
+  "coverage-gutters.showLineCoverage": true,
+  "coverage-gutters.showRulerCoverage": true,
+  "editor.rulers": [88],
+  "python.analysis.typeCheckingMode": "basic",
+  "cSpell.language": "en,id"
+}
